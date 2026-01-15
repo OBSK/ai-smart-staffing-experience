@@ -1,102 +1,195 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
 import styles from "./page.module.css";
-
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
-
-  return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
 
 export default function Home() {
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+      <div className={styles.shell}>
+        <header className={styles.topbar}>
+          <div className={styles.brand}>
+            <div className={styles.logoMark} aria-hidden>
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <span className={styles.brandName}>SSX-AI</span>
+          </div>
+          <nav className={styles.nav} aria-label="Primary">
+            <a className={styles.navActive} href="#">
+              Projects
+            </a>
+            <a href="#">Candidates</a>
+            <a href="#">Analytics</a>
+            <a href="#">Settings</a>
+          </nav>
+          <div className={styles.topActions}>
+            <button className={styles.themeToggle} type="button" aria-label="Toggle theme">
+              <span className={styles.themeKnob} />
+            </button>
+            <div className={styles.user}>
+              <div className={styles.userInfo}>
+                <span className={styles.userName}>Alex Sterling</span>
+                <span className={styles.userRole}>Client Admin</span>
+              </div>
+              <div className={styles.avatar}>AS</div>
+            </div>
+          </div>
+        </header>
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.dev/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+        <main className={styles.main}>
+          <section className={styles.hero}>
+            <p className={styles.kicker}>Smart staffing request</p>
+            <h1 className={styles.title}>
+              What talent does your <span>project</span> need today?
+            </h1>
+            <div className={styles.searchCard} role="search">
+              <button className={styles.iconButton} type="button" aria-label="Add attachment">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path
+                    d="M12 5v14M5 12h14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </button>
+              <input
+                className={styles.searchInput}
+                type="text"
+                placeholder="Describe your requirement or drop files..."
+                aria-label="Project requirements"
+              />
+              <button className={styles.micButton} type="button" aria-label="Voice input">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path
+                    d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    d="M7 11a5 5 0 0 0 10 0M12 16v4M9 20h6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="1.8"
+                  />
+                </svg>
+              </button>
+              <button className={styles.sparkButton} type="button" aria-label="Generate suggestions">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path
+                    d="M12 4l1.7 4.2L18 10l-4.3 1.8L12 16l-1.7-4.2L6 10l4.3-1.8L12 4Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className={styles.chips}>
+              <button type="button" className={styles.chip}>
+                <span className={styles.chipIcon}>
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <path
+                      d="M4 15a4 4 0 0 1 4-4h7a3 3 0 1 1 0 6H9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeWidth="1.6"
+                    />
+                  </svg>
+                </span>
+                Build a Cloud Native Architecture
+              </button>
+              <button type="button" className={styles.chip}>
+                <span className={styles.chipIcon}>
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <path
+                      d="M5 9h14M7 5h10M7 13h10M9 17h6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeWidth="1.6"
+                    />
+                  </svg>
+                </span>
+                Modernize Legacy Banking Systems
+              </button>
+              <button type="button" className={styles.chip}>
+                <span className={styles.chipIcon}>
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <path
+                      d="M12 4l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V7l6-3Z"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeWidth="1.6"
+                    />
+                  </svg>
+                </span>
+                Audit for PCI-DSS Compliance
+              </button>
+            </div>
+          </section>
+
+          <button type="button" className={styles.uploadCard}>
+            <div className={styles.uploadIcon}>
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path
+                  d="M12 16V6M8 10l4-4 4 4M6 18h12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="1.8"
+                />
+              </svg>
+            </div>
+            <div className={styles.uploadText}>
+              <span>Upload project documentation</span>
+              <span>Drop SOW, RFP, or Job Description PDF</span>
+            </div>
+          </button>
+        </main>
+
+        <div className={styles.footerBadges}>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path
+                d="M12 3l7 3v6c0 4-3.5 7-7 9-3.5-2-7-5-7-9V6l7-3Z"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.6"
+              />
+            </svg>
+            Enterprise secure
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path
+                d="M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.6"
+              />
+            </svg>
+            AI-native engine
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path
+                d="M5 12h10M13 6l6 6-6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.6"
+              />
+            </svg>
+            Instant matching
+          </span>
         </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.dev?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.dev →
-        </a>
-      </footer>
+      </div>
     </div>
   );
 }
