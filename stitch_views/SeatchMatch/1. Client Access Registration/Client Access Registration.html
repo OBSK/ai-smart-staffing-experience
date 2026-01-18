@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Client Access Registration | SSX-AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --ntt-blue: #0060DF;
+            --ntt-blue-glow: rgba(0, 96, 223, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+        .dark {
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --ntt-blue-glow: rgba(0, 96, 223, 0.5);
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+        .bg-mesh {
+            background-color: #F8FAFC;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 96, 223, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(0, 96, 223, 0.05) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(0, 96, 223, 0.03) 0px, transparent 50%);
+        }
+        .dark .bg-mesh {
+            background-color: #0F172A;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 96, 223, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 96, 223, 0.1) 0px, transparent 50%);
+        }
+        .btn-glow {
+            box-shadow: 0 0 20px var(--ntt-blue-glow);
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 30px var(--ntt-blue-glow);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="bg-mesh text-slate-900 dark:text-slate-100 min-h-screen flex flex-col items-center overflow-hidden">
+<nav class="w-full h-24 px-12 flex items-center justify-between z-50">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-[var(--ntt-blue)] rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+<span class="material-symbols-outlined text-xl">hub</span>
+</div>
+<div class="flex flex-col leading-none">
+<span class="font-bold tracking-tight text-xl text-slate-800 dark:text-white uppercase">NTT DATA</span>
+<span class="text-xs font-semibold tracking-[0.2em] text-[var(--ntt-blue)]">SSX-AI</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2.5 rounded-full glass-card hover:bg-white/40 dark:hover:bg-slate-800/40 transition-all text-slate-500 dark:text-slate-400" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined text-[20px]">contrast</span>
+</button>
+</div>
+</nav>
+<main class="flex-1 w-full flex flex-col items-center justify-center px-6 -mt-12">
+<div class="w-full max-w-lg glass-card rounded-[40px] p-10 md:p-12 text-center">
+<div class="mb-8">
+<h1 class="text-3xl font-bold text-slate-800 dark:text-white mb-3">Client Access</h1>
+<p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm mx-auto">
+                    Welcome to SSX-AI. Enter your details to access the shared project workspace and candidate matches.
+                </p>
+</div>
+<form class="space-y-6 text-left" onsubmit="return false;">
+<div class="space-y-2">
+<label class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 ml-4">Full Name</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-xl">person</span>
+<input class="w-full pl-14 pr-6 py-4 rounded-2xl bg-white/50 dark:bg-slate-900/50 border-white/20 dark:border-slate-800 focus:border-[var(--ntt-blue)] focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 font-medium" placeholder="John Doe" type="text"/>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 ml-4">Business Email</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-xl">mail</span>
+<input class="w-full pl-14 pr-6 py-4 rounded-2xl bg-white/50 dark:bg-slate-900/50 border-white/20 dark:border-slate-800 focus:border-[var(--ntt-blue)] focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 font-medium" placeholder="john@company.com" type="email"/>
+</div>
+</div>
+<div class="bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl p-4 flex gap-3 items-start border border-blue-100/50 dark:border-blue-500/10">
+<span class="material-symbols-outlined text-[var(--ntt-blue)] text-lg">info</span>
+<p class="text-xs text-slate-600 dark:text-slate-400 leading-normal">
+                        We'll use your email to keep you updated on candidate matches and project progress.
+                    </p>
+</div>
+<button class="w-full py-5 bg-[var(--ntt-blue)] text-white rounded-2xl font-bold tracking-wide text-sm btn-glow transition-all flex items-center justify-center gap-2 group">
+<span>START DISCOVERY</span>
+<span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</form>
+</div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[var(--ntt-blue)]/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+</main>
+<div class="pb-12 flex items-center gap-8 opacity-30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">shield</span>
+<span class="text-[10px] font-bold uppercase tracking-[0.2em]">Enterprise Secure</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">lock</span>
+<span class="text-[10px] font-bold uppercase tracking-[0.2em]">Private Link</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">verified</span>
+<span class="text-[10px] font-bold uppercase tracking-[0.2em]">NTT Verified</span>
+</div>
+</div>
+
+</body></html>

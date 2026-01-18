@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Project Command | SSX-AI Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --ntt-blue: #0060DF;
+            --ntt-blue-soft: rgba(0, 96, 223, 0.03);
+            --ntt-blue-glow: rgba(0, 96, 223, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+        .dark {
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+        }
+        .nav-link {
+            @apply text-sm font-medium text-slate-400 hover:text-[var(--ntt-blue)] transition-colors relative py-1 px-1;
+        }
+        .nav-link.active {
+            @apply text-slate-900 dark:text-white font-semibold;
+        }
+        .nav-link.active::after {
+            content: '';
+            @apply absolute -bottom-1 left-0 w-full h-0.5 bg-[var(--ntt-blue)] rounded-full;
+        }
+        .status-pill {
+            @apply px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider;
+        }
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(0, 96, 223, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-[#FDFDFD] dark:bg-[#080B14] text-slate-900 dark:text-slate-100 min-h-screen">
+<nav class="sticky top-0 w-full bg-white/40 dark:bg-slate-950/40 backdrop-blur-xl border-b border-slate-100 dark:border-slate-800/50 z-50">
+<div class="max-w-[1440px] mx-auto px-12 h-20 flex items-center justify-between">
+<div class="flex items-center gap-16">
+<div class="flex items-center gap-2">
+<div class="w-2 h-8 bg-[var(--ntt-blue)] rounded-full"></div>
+<span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">SSX-AI</span>
+</div>
+<div class="hidden md:flex items-center gap-10">
+<a class="nav-link active" href="#">Projects</a>
+<a class="nav-link" href="#">Talent Pool</a>
+<a class="nav-link" href="#">Approvals</a>
+<a class="nav-link" href="#">Intelligence</a>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<button class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined text-[20px]">contrast</span>
+</button>
+<div class="flex items-center gap-4 pl-8 border-l border-slate-100 dark:border-slate-800">
+<div class="text-right">
+<p class="text-xs font-bold">Sarah Chen</p>
+</div>
+<img alt="User" class="w-9 h-9 rounded-full object-cover border border-slate-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMxYpRbpQcnOR0UTXjNSQnzs2lY9H_K6IXvXNnuEs1aR1Nr9oT5yhMj2so_jHD6VxnDjutvyL2iDBKCevl4loOylyuAhc3GEuspn07DpCgyHoQbDUHcGW7hQjYIcUdxEjvJw3DvHGogxg00olvzuNry4bUV3PvfmCWSTcrDtt3fIhZTSThMe5lcq1hQtBZ3xovwGO39r7AEQ9dc13ACEW7P6HxJmIgjaHv1vGFkQJcgCM0-X0ToOjdHKee0ZlLlma7fR0Wuc3xifo"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="max-w-[1440px] mx-auto px-12 py-12">
+<header class="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-16">
+<div>
+<h1 class="text-3xl font-light tracking-tight text-slate-900 dark:text-white">Project <span class="font-bold">Command</span></h1>
+<p class="text-sm text-slate-500 mt-1">Focusing on high-priority delivery metrics.</p>
+</div>
+<div class="flex items-center gap-12 bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/60 rounded-2xl px-8 py-4">
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-1">Active Projects</span>
+<span class="text-xl font-bold">03</span>
+</div>
+<div class="w-px h-8 bg-slate-100 dark:bg-slate-800"></div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-1">In Matching</span>
+<span class="text-xl font-bold text-[var(--ntt-blue)]">02</span>
+</div>
+<div class="w-px h-8 bg-slate-100 dark:bg-slate-800"></div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-1">Approval Queue</span>
+<span class="text-xl font-bold text-amber-500">01</span>
+</div>
+</div>
+</header>
+<section class="space-y-8">
+<h2 class="text-[11px] font-bold uppercase tracking-[0.3em] text-slate-400 px-1">Active Projects</h2>
+<div class="glass-panel rounded-[2.5rem] p-10 shadow-sm relative overflow-hidden transition-all hover:shadow-xl hover:shadow-blue-500/5 group border-l-4 border-l-[var(--ntt-blue)]">
+<div class="relative z-10 flex flex-col lg:flex-row gap-12">
+<div class="flex-1">
+<div class="flex items-start gap-4 mb-8">
+<div class="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-100 dark:border-slate-700 shadow-sm">
+<span class="material-symbols-outlined text-3xl text-indigo-600">account_balance</span>
+</div>
+<div>
+<span class="status-pill bg-blue-50 dark:bg-blue-900/30 text-[var(--ntt-blue)]">AI Matching Phase</span>
+<h3 class="text-3xl font-extrabold mt-1 tracking-tight">Banking Infrastructure Overhaul</h3>
+<p class="text-sm text-slate-500 font-medium">Banco Corporativo • Madrid, Spain</p>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-10 mt-10">
+<div class="space-y-4">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Matching Status</span>
+<span class="text-[var(--ntt-blue)]">84% Precision</span>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full bg-[var(--ntt-blue)] rounded-full" style="width: 84%"></div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Approval Queue</span>
+<span class="text-amber-500">3 of 5 Stages</span>
+</div>
+<div class="flex gap-1.5">
+<div class="h-2 flex-1 bg-amber-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-amber-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-amber-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+<div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:w-96 flex flex-col border-l border-slate-100 dark:border-slate-800 lg:pl-12">
+<span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6">Top AI Matches</span>
+<div class="space-y-4">
+<div class="flex items-center gap-4 bg-white/50 dark:bg-slate-900/30 p-3 rounded-2xl border border-white/50 dark:border-slate-800 transition-all hover:translate-x-1">
+<img alt="Talent" class="w-12 h-12 rounded-xl object-cover border-2 border-white dark:border-slate-700 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJqhtloPhQWM35agwvyxuRdwXB4EoVhGp_MXPS5VzTNAowASdZu4dyy0EFsrUnQn_tk9Ln7Q0_Ya-L6C5iEockqHJa4YZ368wQgrOlpH-uI4Qwr8E0mkMvan7N1RkWRa6klnjGPipOCYMN4T4CRmmZv3v9JgmSE4i28oblNCNl-xcBZveGmwvfp2FgzszJKue-9dOOHMBo2Z330TD3dG5aZVXPVlPEckJOeDug_y4x56nWiDASB53trApJjtIdCrVvaWETg-H2-Sk"/>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate">Marc Volstok</p>
+<p class="text-[11px] text-slate-500">Cloud Architect • 98% Match</p>
+</div>
+<span class="material-symbols-outlined text-emerald-500 text-xl">verified</span>
+</div>
+<div class="flex items-center gap-4 bg-white/50 dark:bg-slate-900/30 p-3 rounded-2xl border border-white/50 dark:border-slate-800 transition-all hover:translate-x-1">
+<img alt="Talent" class="w-12 h-12 rounded-xl object-cover border-2 border-white dark:border-slate-700 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCog1Ey54uvU5U9FXbUIMjNRg2sb5NL2LKQismLTkrTy1ciRNwr5O07AOLL-rWHtPPWvVh1a3mvMp53SfGySMCJ5cz1lLeu3H54qAZADP1_uThT9K3f2-D36TBvQGXR57qfAHTSTy-R8SAp30YqMuPSBvTzsXQyEKpUQJg1wUCz53djspkYwUGoFslUBr_J5d4Gvg_z07LMoUCt1KT5QVotw-Pregt9RrkMgdPGujAGomFfQnCsNz2ueZUhhRkiHvYV1JaSiskhps"/>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate">Elena Rossi</p>
+<p class="text-[11px] text-slate-500">Security Eng • 94% Match</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 text-xl">pending</span>
+</div>
+</div>
+<button class="mt-6 text-xs font-bold text-[var(--ntt-blue)] flex items-center gap-2 hover:underline">
+                            Review all 24 candidates <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-[2.5rem] p-10 shadow-sm relative overflow-hidden transition-all hover:shadow-xl hover:shadow-blue-500/5 group">
+<div class="relative z-10 flex flex-col lg:flex-row gap-12">
+<div class="flex-1">
+<div class="flex items-start gap-4 mb-8">
+<div class="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-100 dark:border-slate-700 shadow-sm">
+<span class="material-symbols-outlined text-3xl text-emerald-600">shopping_cart</span>
+</div>
+<div>
+<span class="status-pill bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600">Final Interviews</span>
+<h3 class="text-3xl font-extrabold mt-1 tracking-tight">Retail Cloud Migration</h3>
+<p class="text-sm text-slate-500 font-medium">FashionForward Group • London, UK</p>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-10 mt-10">
+<div class="space-y-4">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Matching Status</span>
+<span class="text-emerald-500">100% Filled</span>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 rounded-full" style="width: 100%"></div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Approval Queue</span>
+<span class="text-emerald-500">5 of 5 Stages</span>
+</div>
+<div class="flex gap-1.5">
+<div class="h-2 flex-1 bg-emerald-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-emerald-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-emerald-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-emerald-500 rounded-full"></div>
+<div class="h-2 flex-1 bg-emerald-500 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:w-96 flex flex-col border-l border-slate-100 dark:border-slate-800 lg:pl-12">
+<span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6">Top AI Matches</span>
+<div class="space-y-4">
+<div class="flex items-center gap-4 bg-white/50 dark:bg-slate-900/30 p-3 rounded-2xl border border-white/50 dark:border-slate-800 transition-all hover:translate-x-1">
+<img alt="Talent" class="w-12 h-12 rounded-xl object-cover border-2 border-white dark:border-slate-700 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqpdPd-agx8SBppv-FNSTjMXPzeZMlYbXxCnvXP9z2ZuoKwiiqHgiAveiswf_2MhQeW4PjwhPQKt-q6b1zu_kG6BFvt-BqZe9KZy32HM8W6WLC5wGHu-OM6amKFYNWnBjlRMW9if_jlFMqYJJ9w_3KObMHVV69_eQVc_6Tq-_htSJ0S6qaaGCOowG4FFdYLou70rKKONHDH-e0B97N0bL-OcsmifSdj490LXOH15dq_9ZzfdTKqsot8vUJzZ8jxZsrXidMDKnG9Ic"/>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate">David Kosta</p>
+<p class="text-[11px] text-slate-500">Lead DevOps • 96% Match</p>
+</div>
+<span class="material-symbols-outlined text-emerald-500 text-xl">verified</span>
+</div>
+<div class="flex items-center gap-4 bg-white/50 dark:bg-slate-900/30 p-3 rounded-2xl border border-white/50 dark:border-slate-800 transition-all hover:translate-x-1">
+<img alt="Talent" class="w-12 h-12 rounded-xl object-cover border-2 border-white dark:border-slate-700 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJqhtloPhQWM35agwvyxuRdwXB4EoVhGp_MXPS5VzTNAowASdZu4dyy0EFsrUnQn_tk9Ln7Q0_Ya-L6C5iEockqHJa4YZ368wQgrOlpH-uI4Qwr8E0mkMvan7N1RkWRa6klnjGPipOCYMN4T4CRmmZv3v9JgmSE4i28oblNCNl-xcBZveGmwvfp2FgzszJKue-9dOOHMBo2Z330TD3dG5aZVXPVlPEckJOeDug_y4x56nWiDASB53trApJjtIdCrVvaWETg-H2-Sk"/>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate">Sophie Miller</p>
+<p class="text-[11px] text-slate-500">Cloud Ops • 92% Match</p>
+</div>
+<span class="material-symbols-outlined text-emerald-500 text-xl">verified</span>
+</div>
+</div>
+<button class="mt-6 text-xs font-bold text-[var(--ntt-blue)] flex items-center gap-2 hover:underline">
+                            Review all 12 candidates <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-[2.5rem] p-10 shadow-sm relative overflow-hidden transition-all hover:shadow-xl hover:shadow-blue-500/5 group">
+<div class="relative z-10 flex flex-col lg:flex-row gap-12">
+<div class="flex-1">
+<div class="flex items-start gap-4 mb-8">
+<div class="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-100 dark:border-slate-700 shadow-sm">
+<span class="material-symbols-outlined text-3xl text-blue-600">auto_awesome</span>
+</div>
+<div>
+<span class="status-pill bg-slate-100 dark:bg-slate-800 text-slate-500">Drafting Phase</span>
+<h3 class="text-3xl font-extrabold mt-1 tracking-tight">GenAI Customer Support</h3>
+<p class="text-sm text-slate-500 font-medium">TeleCom Global • Berlin, Germany</p>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-10 mt-10">
+<div class="space-y-4">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Matching Status</span>
+<span class="text-slate-400">Analyzing Specs</span>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full bg-slate-400 rounded-full" style="width: 15%"></div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Approval Queue</span>
+<span class="text-slate-400">1 of 5 Stages</span>
+</div>
+<div class="flex gap-1.5">
+<div class="h-2 flex-1 bg-slate-400 rounded-full"></div>
+<div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+<div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+<div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+<div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:w-96 flex flex-col border-l border-slate-100 dark:border-slate-800 lg:pl-12">
+<span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6">Top AI Matches</span>
+<div class="space-y-4">
+<div class="flex items-center gap-4 bg-white/50 dark:bg-slate-900/30 p-3 rounded-2xl border border-white/50 dark:border-slate-800 transition-all hover:translate-x-1 opacity-60">
+<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-400">person</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate italic">Scanning Pool...</p>
+<p class="text-[11px] text-slate-500">Requirement pending</p>
+</div>
+</div>
+</div>
+<button class="mt-6 text-xs font-bold text-slate-400 flex items-center gap-2 cursor-not-allowed">
+                            Awaiting technical specs <span class="material-symbols-outlined text-sm">lock</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div class="fixed bottom-12 right-12 z-[60]">
+<button class="bg-[var(--ntt-blue)] text-white h-16 px-8 rounded-full shadow-2xl flex items-center gap-4 transition-all hover:scale-105 hover:shadow-blue-500/30 active:scale-95 group ai-glow">
+<span class="material-symbols-outlined transition-transform group-hover:rotate-12">add_circle</span>
+<span class="font-bold tracking-tight">Create New Project</span>
+<span class="material-symbols-outlined text-sm animate-pulse text-blue-200">auto_awesome</span>
+</button>
+</div>
+<div class="fixed top-0 right-0 w-[500px] h-[500px] bg-blue-50/50 dark:bg-blue-900/5 blur-[120px] rounded-full -mr-64 -mt-64 pointer-events-none"></div>
+<div class="fixed bottom-0 left-0 w-[500px] h-[500px] bg-slate-50/50 dark:bg-slate-900/5 blur-[120px] rounded-full -ml-64 -mb-64 pointer-events-none"></div>
+
+</body></html>

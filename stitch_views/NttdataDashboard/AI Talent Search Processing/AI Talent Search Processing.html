@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Talent Search Processing | SSX-AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --ntt-blue: #0060DF;
+            --ntt-blue-soft: rgba(0, 96, 223, 0.03);
+            --ntt-blue-glow: rgba(0, 96, 223, 0.15);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.6);
+        }
+        .dark {
+            --glass-bg: rgba(15, 23, 42, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+        .status-badge {
+            @apply px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border backdrop-blur-md;
+        }
+        .badge-pending {
+            @apply bg-amber-50/50 text-amber-600 border-amber-200/50 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800/30;
+        }
+        .badge-unassigned {
+            @apply bg-slate-100/50 text-slate-600 border-slate-200/50 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700/30;
+        }
+        .badge-onproject {
+            @apply bg-blue-50/50 text-blue-600 border-blue-200/50 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800/30;
+        }
+        .filter-chip {
+            @apply px-4 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-2;
+        }
+        .filter-chip.active {
+            @apply bg-[var(--ntt-blue)] text-white border-transparent shadow-md shadow-blue-500/20;
+        }
+        .filter-chip.inactive {
+            @apply bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800 opacity-50 cursor-not-allowed;
+        }
+        .ai-orb {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #4facfe 0%, #00f2fe 50%, var(--ntt-blue) 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(0, 96, 223, 0.4), inset 0 0 30px rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+        .ai-orb::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border: 2px solid rgba(0, 96, 223, 0.2);
+            border-radius: 50%;
+        }
+        .pulse-soft {
+            animation: pulse-ring 3s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 0.5; }
+            100% { transform: scale(0.9); opacity: 0.8; }
+        }
+        .loading-shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] dark:bg-[#0B0F1A] text-slate-900 dark:text-slate-100 min-h-screen overflow-hidden">
+<nav class="sticky top-0 w-full bg-white/50 dark:bg-slate-950/50 backdrop-blur-sm border-b border-slate-200/50 dark:border-slate-800/50 z-50">
+<div class="max-w-[1440px] mx-auto px-10 h-16 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-[var(--ntt-blue)] rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+<span class="material-symbols-outlined text-xl">hub</span>
+</div>
+<span class="font-bold text-lg tracking-tight">SSX-AI</span>
+</div>
+<div class="flex items-center gap-6 opacity-40 grayscale pointer-events-none">
+<div class="hidden md:flex items-center gap-8 text-sm font-medium">
+<span>Dashboard</span>
+<span>Discovery</span>
+<span class="text-[var(--ntt-blue)]">Talent Pool</span>
+<span>Projects</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-800 overflow-hidden">
+<img alt="User" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9c8Tw1T_4OrIFa6z0P6JT3ken0f4RG2ykSCp1rWT1aM141vkzS-8PRXr1FPlI-9Psr4nJwNC1GzZN3vKICdyMJSrUvmMiDDg3Yl-E62Ab2e6hzJgHjtLaCGBFy0h2t4eCDC_BBwKrM1GIwI3EsDpzeKUUgJaz5PaGdtolqklJ9zX2QM9MuRmGQuHbAi6yfZ4zr4HeUJkE5lsSDBLu7VJvtD_OT8ZGqV9txyl17uqAhjrWqJr6v5GvWdgX0DTmOzFPpZg3-mAwysw"/>
+</div>
+</div>
+</nav>
+<main class="w-full flex flex-col relative min-h-screen">
+<div class="max-w-[1440px] mx-auto w-full px-10 pt-10 blur-xl opacity-30 select-none pointer-events-none transition-all duration-700">
+<header class="flex items-end justify-between mb-8">
+<div>
+<h1 class="text-4xl font-extrabold tracking-tight">Global Candidate Pool</h1>
+<p class="text-slate-500 text-sm mt-2 font-medium">AI-powered dense view for efficient talent management and matching.</p>
+</div>
+</header>
+<div class="flex items-center gap-2 mb-6">
+<div class="filter-chip active">All Candidates</div>
+<div class="filter-chip inactive">Pending</div>
+<div class="filter-chip inactive">Unassigned</div>
+</div>
+<div class="glass-panel rounded-3xl overflow-hidden shadow-2xl">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-slate-50/50 dark:bg-slate-900/40 border-b border-slate-200/50">
+<th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Candidate</th>
+<th class="px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Status</th>
+<th class="px-4 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">AI Match</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-slate-100 dark:border-slate-800">
+<td class="px-8 py-6 flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-slate-200"></div>
+<div class="h-4 w-32 bg-slate-200 rounded"></div>
+</td>
+<td class="px-4 py-6">
+<div class="h-6 w-24 bg-slate-200 rounded-full"></div>
+</td>
+<td class="px-4 py-6">
+<div class="h-2 w-32 bg-slate-200 rounded-full"></div>
+</td>
+</tr>
+<tr class="border-b border-slate-100 dark:border-slate-800">
+<td class="px-8 py-6 flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-slate-200"></div>
+<div class="h-4 w-40 bg-slate-200 rounded"></div>
+</td>
+<td class="px-4 py-6">
+<div class="h-6 w-24 bg-slate-200 rounded-full"></div>
+</td>
+<td class="px-4 py-6">
+<div class="h-2 w-32 bg-slate-200 rounded-full"></div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="absolute inset-0 z-40 flex flex-col items-center justify-center p-6 bg-white/10 dark:bg-slate-950/10 backdrop-blur-[2px]">
+<div class="flex flex-col items-center max-w-xl text-center">
+<div class="relative mb-12">
+<div class="ai-orb pulse-soft"></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-5xl opacity-40">auto_awesome</span>
+</div>
+<div class="absolute -inset-8 border border-dashed border-blue-500/20 rounded-full animate-[spin_20s_linear_infinite]"></div>
+<div class="absolute -inset-16 border border-dotted border-blue-400/10 rounded-full animate-[spin_30s_linear_infinite_reverse]"></div>
+</div>
+<div class="space-y-4">
+<h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Processing Query</h2>
+<div class="flex items-center gap-3 bg-blue-50/50 dark:bg-blue-900/10 px-6 py-3 rounded-2xl border border-blue-100/50 dark:border-blue-800/30">
+<span class="text-blue-600 dark:text-blue-400 font-medium italic">"Show me developers with 90%+ match score..."</span>
+</div>
+<p class="text-sm text-slate-500 font-medium">Scanning 1,284 candidates in NTT DATA global pool</p>
+</div>
+<div class="w-full max-w-md mt-16 space-y-2">
+<div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden relative">
+<div class="absolute top-0 left-0 h-full bg-[var(--ntt-blue)] w-2/3 shadow-[0_0_15px_rgba(0,96,223,0.5)] rounded-full transition-all duration-500">
+<div class="absolute inset-0 loading-shimmer"></div>
+</div>
+</div>
+<div class="flex justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
+<span>Analyzing Skills</span>
+<span class="text-[var(--ntt-blue)]">68%</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<div class="fixed bottom-10 left-0 w-full z-50 px-10">
+<div class="max-w-4xl mx-auto">
+<div class="glass-panel rounded-[24px] shadow-2xl border-white/40 p-1 opacity-70 cursor-wait">
+<div class="flex items-center gap-4 px-5 py-3 relative overflow-hidden rounded-[20px]">
+<div class="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-blue-500/10 to-blue-500/5 animate-pulse"></div>
+<div class="w-8 h-8 bg-blue-100/50 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-[var(--ntt-blue)] shrink-0">
+<span class="material-symbols-outlined text-xl">auto_awesome</span>
+</div>
+<div class="flex-1 text-base font-medium text-slate-400 dark:text-slate-500">
+                    Show me developers with 90%+ match score...
+                </div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="h-8 w-[1px] bg-slate-200 dark:bg-slate-800 mx-1"></div>
+<button class="bg-slate-200 dark:bg-slate-800 text-slate-400 px-6 py-2 rounded-xl font-bold text-sm cursor-wait" disabled="">
+                        Processing
+                    </button>
+</div>
+</div>
+</div>
+<div class="mt-4 flex justify-center gap-6 opacity-40 pointer-events-none">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs">bolt</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Quick Filters</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs">auto_fix_high</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Auto-Label Pool</span>
+</div>
+</div>
+</div>
+</div>
+<div class="fixed top-0 right-0 h-full w-4 bg-gradient-to-l from-blue-500/5 to-transparent pointer-events-none"></div>
+<div class="fixed top-0 left-0 h-full w-4 bg-gradient-to-r from-blue-500/5 to-transparent pointer-events-none"></div>
+
+</body></html>
