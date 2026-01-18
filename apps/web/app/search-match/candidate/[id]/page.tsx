@@ -65,7 +65,7 @@ export default function CandidateDetailPage() {
   };
 
   return (
-    <div className="text-slate-900 dark:text-slate-100 min-h-screen selection:bg-blue-100 overflow-x-hidden bg-gradient-radial">
+    <div className="text-slate-900 dark:text-slate-100 min-h-screen pt-20 selection:bg-blue-100 overflow-x-hidden bg-gradient-radial">
       <main className="max-w-[1600px] mx-auto px-10 pb-32 pt-12">
           <div className="flex flex-col lg:flex-row gap-8">
             <div className="lg:w-[55%] flex flex-col gap-8">

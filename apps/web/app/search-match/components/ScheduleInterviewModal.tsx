@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Modal from "../../../components/Modal";
 
 interface ScheduleInterviewModalProps {
   isOpen: boolean;
@@ -22,8 +23,6 @@ export default function ScheduleInterviewModal({
   const [selectedTime, setSelectedTime] = useState<string | null>(
     "11:15 AM — 12:00 PM"
   );
-
-  if (!isOpen) return null;
 
   const daysInMonth = [
     { day: 28, prev: true },
@@ -54,40 +53,33 @@ export default function ScheduleInterviewModal({
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-slate-900/40"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white dark:bg-slate-900 w-full max-w-6xl rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] overflow-hidden flex flex-col animate-in fade-in zoom-in duration-300 max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="px-8 py-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
-          <div className="flex items-center gap-4">
-            <div className="p-2.5 bg-blue-50 dark:bg-blue-900/40 rounded-xl">
-              <span className="material-symbols-outlined text-[var(--ntt-blue)]">
-                calendar_add_on
-              </span>
-            </div>
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Schedule Interview with {candidateName}
-              </h2>
-              <p className="text-xs font-medium text-slate-500">
-                Technical Validation Round • {candidateRole}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors"
-          >
-            <span className="material-symbols-outlined text-slate-400 text-xl">
-              close
+    <Modal isOpen={isOpen} onClose={onClose} showCloseButton={false}>
+      {/* Header */}
+      <div className="px-8 py-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
+        <div className="flex items-center gap-4">
+          <div className="p-2.5 bg-blue-50 dark:bg-blue-900/40 rounded-xl">
+            <span className="material-symbols-outlined text-[var(--ntt-blue)]">
+              calendar_add_on
             </span>
-          </button>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Schedule Interview with {candidateName}
+            </h2>
+            <p className="text-xs font-medium text-slate-500">
+              Technical Validation Round • {candidateRole}
+            </p>
+          </div>
         </div>
+        <button
+          onClick={onClose}
+          className="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors"
+        >
+          <span className="material-symbols-outlined text-slate-400 text-xl">
+            close
+          </span>
+        </button>
+      </div>
 
         <div className="flex-1 flex overflow-hidden">
           {/* Sidebar */}
@@ -262,10 +254,7 @@ export default function ScheduleInterviewModal({
         </div>
 
         {/* Footer */}
-        <div className="px-8 py-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
-          <button className="px-6 py-3 text-sm font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
-            Save for Later
-          </button>
+        <div className="px-8 py-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-end">
           <div className="flex gap-4">
             <button className="px-8 py-4 bg-[var(--ntt-blue)] text-white rounded-2xl font-bold text-sm shadow-[0_10px_30px_rgba(0,96,223,0.3)] hover:bg-[#0050BC] hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-3">
               Confirm & Send Invitation
@@ -273,7 +262,6 @@ export default function ScheduleInterviewModal({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </Modal>
   );
 }

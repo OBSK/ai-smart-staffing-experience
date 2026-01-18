@@ -11,7 +11,7 @@ export default function ClientAccessPage() {
   };
 
   return (
-    <div className="bg-mesh text-slate-900 dark:text-slate-100 min-h-[calc(100vh-80px)] flex flex-col items-center overflow-hidden">
+    <div className="bg-mesh text-slate-900 dark:text-slate-100 min-h-screen pt-20 flex flex-col items-center overflow-hidden">
       <main className="flex-1 w-full flex flex-col items-center justify-center px-6 py-12">
           <div className="w-full max-w-lg glass-card rounded-[40px] p-10 md:p-12 text-center">
             <div className="mb-8">

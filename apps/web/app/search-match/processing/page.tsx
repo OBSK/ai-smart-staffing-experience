@@ -16,7 +16,7 @@ export default function ProcessingPage() {
   }, [router]);
 
   return (
-    <div className="min-h-[calc(100vh-80px)] flex flex-col overflow-hidden bg-gradient-radial">
+    <div className="min-h-screen pt-20 flex flex-col overflow-hidden bg-gradient-radial">
       <main className="flex-1 flex flex-col items-center justify-center px-8 relative">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-500/5 rounded-full blur-[120px] pointer-events-none"></div>
 

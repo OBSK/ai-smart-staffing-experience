@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Modal from "../../../components/Modal";
 
 type Candidate = {
   id: string;
@@ -82,6 +83,7 @@ type FilterStatus = "all" | "pending" | "unassigned" | "on-project" | "top-match
 export default function TalentPoolPage() {
   const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [newCandidate, setNewCandidate] = useState({
     email: "",
     name: "",
@@ -182,7 +184,7 @@ export default function TalentPoolPage() {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-6 lg:px-10 py-8 lg:py-10 pb-48">
+    <div className="max-w-[1440px] mx-auto px-6 lg:px-10 pt-8 lg:pt-10 pb-48">
       {/* Header */}
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div>
@@ -220,30 +222,36 @@ export default function TalentPoolPage() {
           </div>
 
           <div className="relative">
-            <a className="share-btn-glass px-5 py-2.5 text-sm font-bold rounded-full flex items-center gap-2 text-slate-700 dark:text-slate-200 hover:scale-[1.02]" href="#share-popover">
+            <button 
+              onClick={() => setIsShareOpen(!isShareOpen)}
+              className="share-btn-glass px-5 py-2.5 text-sm font-bold rounded-full flex items-center gap-2 text-slate-700 dark:text-slate-200 hover:scale-[1.02]"
+            >
               <span className="material-symbols-outlined text-lg">share</span>
               Share Search Link
-            </a>
+            </button>
 
-            <style>{`#share-popover{display:none;} #share-popover:target{display:block;}`}</style>
-
-            <div id="share-popover" className="hidden absolute top-full right-0 mt-4 w-80 glass-panel rounded-2xl shadow-2xl border-white/20 p-5 z-[60]">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Share with Client</h3>
-                <a className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" href="#">
-                  <span className="material-symbols-outlined text-lg">close</span>
-                </a>
+            {isShareOpen && (
+              <div className="absolute top-full right-0 mt-4 w-80 glass-panel rounded-2xl shadow-2xl border-white/20 p-5 z-[60]">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Share with Client</h3>
+                  <button 
+                    onClick={() => setIsShareOpen(false)}
+                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    <span className="material-symbols-outlined text-lg">close</span>
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-500 mb-4 leading-relaxed font-medium">Generate a private workspace link for clients to view this AI-filtered pool without needing an account.</p>
+                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/50 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <input className="bg-transparent border-none focus:ring-0 text-xs text-slate-500 font-mono flex-1 px-1" readOnly type="text" value="ssx.ai/share/v1/9a2b8e4" />
+                  <button onClick={handleCopyShare} className="bg-[var(--ntt-blue)] text-white px-3 py-1.5 rounded-lg text-[10px] font-bold hover:brightness-110 transition-all">Copy</button>
+                </div>
+                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[var(--ntt-blue)] text-sm">security</span>
+                  <span className="text-[10px] font-bold text-slate-400">Link expires in 7 days</span>
+                </div>
               </div>
-              <p className="text-[11px] text-slate-500 mb-4 leading-relaxed font-medium">Generate a private workspace link for clients to view this AI-filtered pool without needing an account.</p>
-              <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/50 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
-                <input className="bg-transparent border-none focus:ring-0 text-xs text-slate-500 font-mono flex-1 px-1" readOnly type="text" value="ssx.ai/share/v1/9a2b8e4" />
-                <button onClick={handleCopyShare} className="bg-[var(--ntt-blue)] text-white px-3 py-1.5 rounded-lg text-[10px] font-bold hover:brightness-110 transition-all">Copy Link</button>
-              </div>
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[var(--ntt-blue)] text-sm">security</span>
-                <span className="text-[10px] font-bold text-slate-400">Link expires in 7 days</span>
-              </div>
-            </div>
+            )}
           </div>
 
           <button onClick={() => setIsAddOpen(true)} className="px-6 py-2.5 text-sm font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full hover:shadow-lg hover:border-blue-200 transition-all flex items-center gap-2">
@@ -424,74 +432,52 @@ export default function TalentPoolPage() {
       </div>
 
       {/* Add Candidate Modal (HTML exact) */}
-      {isAddOpen && (
-        <div className="modal-overlay">
-          <div className="bg-white w-full max-w-lg rounded-[32px] shadow-2xl overflow-hidden border border-white">
-            <div className="px-8 pt-8 pb-6 flex items-center justify-between border-b border-slate-100">
-              <div>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Add New Candidate</h2>
-                <p className="text-sm text-slate-500 mt-1">Populate the talent pool with AI insights.</p>
+      <Modal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} maxWidth="max-w-lg" showCloseButton={false}>
+        <div className="bg-white dark:bg-slate-900 w-full rounded-[32px] overflow-hidden">
+          <div className="px-8 pt-8 pb-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Add New Candidate</h2>
+              <p className="text-sm text-slate-500 mt-1">Populate the talent pool with AI insights.</p>
+            </div>
+            <button onClick={() => setIsAddOpen(false)} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400">
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          <form onSubmit={handleAddSubmit} className="p-8 space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email Address <span className="text-red-500">*</span></label>
+              <input required value={newCandidate.email} onChange={(e) => setNewCandidate((p) => ({ ...p, email: e.target.value }))} className="form-input w-full" placeholder="alexander.wright@company.com" type="email" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Full Name</label>
+                <input value={newCandidate.name} onChange={(e) => setNewCandidate((p) => ({ ...p, name: e.target.value }))} className="form-input w-full" placeholder="Alexander Wright" type="text" />
               </div>
-              <button onClick={() => setIsAddOpen(false)} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors text-slate-400">
-                <span className="material-symbols-outlined">close</span>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Primary Role</label>
+                <input value={newCandidate.role} onChange={(e) => setNewCandidate((p) => ({ ...p, role: e.target.value }))} className="form-input w-full" placeholder="Cloud Architect" type="text" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">CV or Portfolio</label>
+              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-[var(--ntt-blue)] transition-all group cursor-pointer">
+                <div className="w-12 h-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm flex items-center justify-center text-slate-400 group-hover:text-[var(--ntt-blue)] transition-colors mb-3">
+                  <span className="material-symbols-outlined text-3xl">upload_file</span>
+                </div>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Click to upload or drag and drop</p>
+                <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-wider font-bold">PDF, DOCX up to 10MB</p>
+              </div>
+            </div>
+            <div className="pt-6 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" onClick={() => setIsAddOpen(false)} className="px-6 py-3 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">Cancel</button>
+              <button className="bg-[var(--ntt-blue)] text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all text-sm flex items-center gap-2">
+                <span className="material-symbols-outlined text-lg">auto_awesome</span>
+                Add &amp; Analyze with AI
               </button>
             </div>
-            <form onSubmit={handleAddSubmit} className="p-8 space-y-6">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email Address <span className="text-red-500">*</span></label>
-                <input required value={newCandidate.email} onChange={(e) => setNewCandidate((p) => ({ ...p, email: e.target.value }))} className="form-input" placeholder="alexander.wright@company.com" type="email" />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Full Name</label>
-                  <input value={newCandidate.name} onChange={(e) => setNewCandidate((p) => ({ ...p, name: e.target.value }))} className="form-input" placeholder="Alexander Wright" type="text" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Primary Role</label>
-                  <input value={newCandidate.role} onChange={(e) => setNewCandidate((p) => ({ ...p, role: e.target.value }))} className="form-input" placeholder="Cloud Architect" type="text" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">CV or Portfolio</label>
-                <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center bg-slate-50 hover:bg-slate-100 hover:border-[var(--ntt-blue)] transition-all group cursor-pointer">
-                  <div className="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center text-slate-400 group-hover:text-[var(--ntt-blue)] transition-colors mb-3">
-                    <span className="material-symbols-outlined text-3xl">upload_file</span>
-                  </div>
-                  <p className="text-sm font-semibold text-slate-700">Click to upload or drag and drop</p>
-                  <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-wider font-bold">PDF, DOCX up to 10MB</p>
-                </div>
-              </div>
-              <div className="px-8 py-6 bg-slate-50 flex items-center justify-end gap-3 border-t border-slate-100">
-                <button type="button" onClick={() => setIsAddOpen(false)} className="px-6 py-3 text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">Cancel</button>
-                <button className="bg-[var(--ntt-blue)] text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all text-sm flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">auto_awesome</span>
-                  Add &amp; Analyze with AI
-                </button>
-              </div>
-            </form>
-          </div>
+          </form>
         </div>
-      )}
-
-      {/* Share Popover (HTML: #share-popover) */}
-      <style>{`#share-popover{display:none;} #share-popover:target{display:block;}`}</style>
-      <div id="share-popover" className="hidden absolute top-full right-[180px] mt-4 w-80 glass-panel rounded-2xl shadow-2xl border-white/20 p-5 z-[60]">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Share with Client</h3>
-          <a className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" href="#">
-            <span className="material-symbols-outlined text-lg">close</span>
-          </a>
-        </div>
-        <p className="text-[11px] text-slate-500 mb-4 leading-relaxed font-medium">Generate a private workspace link for clients to view this AI-filtered pool without needing an account.</p>
-        <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/50 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
-          <input className="bg-transparent border-none focus:ring-0 text-xs text-slate-500 font-mono flex-1 px-1" readOnly type="text" value="ssx.ai/share/v1/9a2b8e4" />
-          <button onClick={handleCopyShare} className="bg-[var(--ntt-blue)] text-white px-3 py-1.5 rounded-lg text-[10px] font-bold hover:brightness-110 transition-all">Copy Link</button>
-        </div>
-        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-          <span className="material-symbols-outlined text-[var(--ntt-blue)] text-sm">security</span>
-          <span className="text-[10px] font-bold text-slate-400">Link expires in 7 days</span>
-        </div>
-      </div>
+      </Modal>
 
       {/* AI Search Bar (Footer: Query AI) */}
       <div className="fixed bottom-10 left-0 w-full z-40 px-10">

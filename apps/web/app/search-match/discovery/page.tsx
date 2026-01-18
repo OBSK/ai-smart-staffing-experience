@@ -14,7 +14,7 @@ export default function DiscoveryPage() {
   };
 
   return (
-    <div className="bg-mesh text-slate-900 dark:text-slate-100 min-h-[calc(100vh-80px)] flex flex-col overflow-hidden">
+    <div className="bg-mesh text-slate-900 dark:text-slate-100 min-h-screen pt-20 flex flex-col overflow-hidden">
       <main className="flex-1 flex flex-col items-center justify-center relative px-6">
           <div className="w-full max-w-4xl flex flex-col items-center text-center">
             <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-slate-800 dark:text-white mb-12 opacity-90">

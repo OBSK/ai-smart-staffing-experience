@@ -121,8 +121,8 @@ export default function MatchingPage() {
   };
 
   return (
-    <div className="bg-[#FDFDFF] dark:bg-[#080B14] text-slate-900 dark:text-slate-100 min-h-[calc(100vh-80px)]">
-      <div className="sticky top-20 w-full bg-white/40 dark:bg-slate-950/40 backdrop-blur-lg border-b border-slate-200/40 dark:border-slate-800/40 z-40">
+    <div className="bg-[#FDFDFF] dark:bg-[#080B14] text-slate-900 dark:text-slate-100 min-h-screen pt-16">
+      <div className="sticky top-16 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 border-b border-slate-200 dark:border-slate-800/50 z-40">
           <div className="max-w-[1600px] mx-auto px-8 py-3 flex items-center justify-between">
             <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 whitespace-nowrap">

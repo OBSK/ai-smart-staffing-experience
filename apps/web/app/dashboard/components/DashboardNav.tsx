@@ -12,7 +12,6 @@ type NavItem = {
 };
 
 const mainNavItems: NavItem[] = [
-  { label: "Projects", href: "/dashboard", icon: "rocket_launch" },
   { label: "Talent Pool", href: "/dashboard/talent-pool", icon: "groups" },
   { label: "Approvals", href: "/dashboard/approvals", icon: "approval", badge: "3" },
   { label: "Feedback Queue", href: "/dashboard/feedback-queue", icon: "reviews" },
@@ -83,29 +82,6 @@ export default function DashboardNav({ onToggleTheme, isDark }: DashboardNavProp
 
         {/* Right Section */}
         <div className="flex items-center gap-4 lg:gap-6">
-          {/* AI Status Badge */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-emerald-50/50 dark:bg-emerald-900/20 rounded-full border border-emerald-200/50 dark:border-emerald-800/30">
-            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              AI Active
-            </span>
-          </div>
-
-          {/* Theme Toggle */}
-          <button
-            onClick={onToggleTheme}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-[var(--ntt-blue)] hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-all"
-          >
-            <span className="material-symbols-outlined text-xl">
-              {isDark ? "light_mode" : "dark_mode"}
-            </span>
-          </button>
-
-          {/* Notifications */}
-          <button className="relative w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-[var(--ntt-blue)] hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-all">
-            <span className="material-symbols-outlined text-xl">notifications</span>
-            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-slate-950"></span>
-          </button>
 
           {/* User Profile */}
           <div className="hidden sm:flex items-center gap-3 pl-4 lg:pl-6 border-l border-slate-200 dark:border-slate-800">
