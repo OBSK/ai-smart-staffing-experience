@@ -1,0 +1,1182 @@
+[
+  {
+    "id": "dev1-skill1",
+    "developerId": "dev1",
+    "skillId": "skill1",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-06-30T05:26:00.230Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev1-skill2",
+    "developerId": "dev1",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-12-06T07:51:14.819Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev1-skill3",
+    "developerId": "dev1",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-06T05:32:01.085Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev1-skill4",
+    "developerId": "dev1",
+    "skillId": "skill4",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-06-23T15:33:30.041Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev1-skill5",
+    "developerId": "dev1",
+    "skillId": "skill5",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2026-01-11T14:06:40.198Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev1-skill6",
+    "developerId": "dev1",
+    "skillId": "skill6",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-11-16T14:42:45.745Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev2-skill4",
+    "developerId": "dev2",
+    "skillId": "skill4",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-10-29T10:38:47.938Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev2-skill5",
+    "developerId": "dev2",
+    "skillId": "skill5",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-08-18T11:32:46.311Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev2-skill1",
+    "developerId": "dev2",
+    "skillId": "skill1",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-03-09T12:35:12.006Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev2-skill2",
+    "developerId": "dev2",
+    "skillId": "skill2",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-08-25T16:01:20.777Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev2-skill3",
+    "developerId": "dev2",
+    "skillId": "skill3",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-01-30T18:53:46.588Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev3-skill2",
+    "developerId": "dev3",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-04-28T09:07:44.377Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev3-skill6",
+    "developerId": "dev3",
+    "skillId": "skill6",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-04T15:03:44.973Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev3-skill7",
+    "developerId": "dev3",
+    "skillId": "skill7",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-02-07T23:57:20.524Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev3-skill1",
+    "developerId": "dev3",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-06T23:49:11.668Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev3-skill3",
+    "developerId": "dev3",
+    "skillId": "skill3",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-06-29T10:46:32.704Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev3-skill4",
+    "developerId": "dev3",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-02-02T06:03:00.098Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev4-skill3",
+    "developerId": "dev4",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-11-12T02:24:52.648Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev4-skill8",
+    "developerId": "dev4",
+    "skillId": "skill8",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-01-29T09:48:02.132Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev4-skill9",
+    "developerId": "dev4",
+    "skillId": "skill9",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-07-30T11:43:35.181Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev4-skill1",
+    "developerId": "dev4",
+    "skillId": "skill1",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-09-08T02:09:45.049Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev4-skill2",
+    "developerId": "dev4",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-02-24T17:41:31.795Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev4-skill4",
+    "developerId": "dev4",
+    "skillId": "skill4",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-04T08:33:11.031Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev5-skill10",
+    "developerId": "dev5",
+    "skillId": "skill10",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-05-15T05:58:42.979Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev5-skill11",
+    "developerId": "dev5",
+    "skillId": "skill11",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-10-10T00:25:34.295Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev5-skill1",
+    "developerId": "dev5",
+    "skillId": "skill1",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-12-21T17:56:38.798Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev5-skill2",
+    "developerId": "dev5",
+    "skillId": "skill2",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2026-01-08T02:36:42.719Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev5-skill3",
+    "developerId": "dev5",
+    "skillId": "skill3",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-10-04T09:41:51.981Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev6-skill12",
+    "developerId": "dev6",
+    "skillId": "skill12",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-25T11:35:06.756Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev6-skill13",
+    "developerId": "dev6",
+    "skillId": "skill13",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-09-26T20:11:29.945Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev6-skill14",
+    "developerId": "dev6",
+    "skillId": "skill14",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-02-20T04:31:53.161Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev6-skill1",
+    "developerId": "dev6",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-06-20T14:09:29.861Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev6-skill2",
+    "developerId": "dev6",
+    "skillId": "skill2",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-05-21T01:03:53.236Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev6-skill3",
+    "developerId": "dev6",
+    "skillId": "skill3",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-08-12T16:01:09.992Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev7-skill15",
+    "developerId": "dev7",
+    "skillId": "skill15",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-20T11:01:25.674Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev7-skill16",
+    "developerId": "dev7",
+    "skillId": "skill16",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-01-26T05:41:29.400Z",
+    "projectCount": 5
+  },
+  {
+    "id": "dev7-skill17",
+    "developerId": "dev7",
+    "skillId": "skill17",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-06-24T01:13:05.246Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev7-skill1",
+    "developerId": "dev7",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-02-05T06:27:01.595Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev7-skill2",
+    "developerId": "dev7",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-02-08T18:19:03.054Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev7-skill3",
+    "developerId": "dev7",
+    "skillId": "skill3",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-08-05T00:54:59.691Z",
+    "projectCount": 5
+  },
+  {
+    "id": "dev8-skill18",
+    "developerId": "dev8",
+    "skillId": "skill18",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-09-10T21:39:55.713Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev8-skill4",
+    "developerId": "dev8",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-10-04T12:40:11.736Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev8-skill5",
+    "developerId": "dev8",
+    "skillId": "skill5",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-05-07T07:53:28.948Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev8-skill1",
+    "developerId": "dev8",
+    "skillId": "skill1",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-09-20T07:23:58.707Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev8-skill2",
+    "developerId": "dev8",
+    "skillId": "skill2",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-12-05T06:03:16.281Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev8-skill3",
+    "developerId": "dev8",
+    "skillId": "skill3",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-06-24T21:54:10.767Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev9-skill3",
+    "developerId": "dev9",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-01T04:53:43.263Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev9-skill19",
+    "developerId": "dev9",
+    "skillId": "skill19",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-11T03:54:00.179Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev9-skill20",
+    "developerId": "dev9",
+    "skillId": "skill20",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-02-10T03:57:25.163Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev9-skill1",
+    "developerId": "dev9",
+    "skillId": "skill1",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-12-08T22:30:53.654Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev9-skill2",
+    "developerId": "dev9",
+    "skillId": "skill2",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-12-29T04:44:26.705Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev9-skill4",
+    "developerId": "dev9",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-04-03T00:57:34.921Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev10-skill12",
+    "developerId": "dev10",
+    "skillId": "skill12",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-05-04T10:35:22.408Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev10-skill21",
+    "developerId": "dev10",
+    "skillId": "skill21",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-11-09T23:44:35.716Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev10-skill22",
+    "developerId": "dev10",
+    "skillId": "skill22",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-27T17:17:16.766Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev10-skill1",
+    "developerId": "dev10",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-08-17T19:57:06.970Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev10-skill2",
+    "developerId": "dev10",
+    "skillId": "skill2",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-10-04T03:30:30.766Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev10-skill3",
+    "developerId": "dev10",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-02-26T03:26:02.643Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev11-skill23",
+    "developerId": "dev11",
+    "skillId": "skill23",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-10-08T00:16:25.880Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev11-skill24",
+    "developerId": "dev11",
+    "skillId": "skill24",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-02-21T15:03:55.394Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev11-skill25",
+    "developerId": "dev11",
+    "skillId": "skill25",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-07-22T22:28:32.128Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev11-skill1",
+    "developerId": "dev11",
+    "skillId": "skill1",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-03-03T22:10:48.469Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev11-skill2",
+    "developerId": "dev11",
+    "skillId": "skill2",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-05-19T15:25:27.293Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev11-skill3",
+    "developerId": "dev11",
+    "skillId": "skill3",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-05-30T13:12:12.747Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev12-skill1",
+    "developerId": "dev12",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-18T18:56:50.679Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev12-skill26",
+    "developerId": "dev12",
+    "skillId": "skill26",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-08-05T11:00:34.102Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev12-skill27",
+    "developerId": "dev12",
+    "skillId": "skill27",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-07-24T10:13:45.908Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev12-skill2",
+    "developerId": "dev12",
+    "skillId": "skill2",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-02-11T08:51:53.194Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev12-skill3",
+    "developerId": "dev12",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-09-19T02:16:52.033Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev12-skill4",
+    "developerId": "dev12",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-08-13T01:26:47.970Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev13-skill2",
+    "developerId": "dev13",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-09-23T18:25:47.997Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev13-skill4",
+    "developerId": "dev13",
+    "skillId": "skill4",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-04-03T21:11:23.426Z",
+    "projectCount": 5
+  },
+  {
+    "id": "dev13-skill28",
+    "developerId": "dev13",
+    "skillId": "skill28",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-05-29T23:45:41.546Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev13-skill1",
+    "developerId": "dev13",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-09-02T23:34:55.539Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev13-skill3",
+    "developerId": "dev13",
+    "skillId": "skill3",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-03-31T16:40:02.352Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev13-skill5",
+    "developerId": "dev13",
+    "skillId": "skill5",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-10-01T09:26:49.313Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev14-skill12",
+    "developerId": "dev14",
+    "skillId": "skill12",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-06-15T07:01:34.300Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev14-skill29",
+    "developerId": "dev14",
+    "skillId": "skill29",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-04-10T20:52:24.369Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev14-skill30",
+    "developerId": "dev14",
+    "skillId": "skill30",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-02-04T18:20:31.179Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev14-skill1",
+    "developerId": "dev14",
+    "skillId": "skill1",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-08-18T06:09:16.080Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev14-skill2",
+    "developerId": "dev14",
+    "skillId": "skill2",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-01-20T01:31:16.467Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev14-skill3",
+    "developerId": "dev14",
+    "skillId": "skill3",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-02-28T04:57:06.860Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev15-skill2",
+    "developerId": "dev15",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2026-01-01T06:11:00.958Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev15-skill31",
+    "developerId": "dev15",
+    "skillId": "skill31",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-04-05T12:40:40.719Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev15-skill18",
+    "developerId": "dev15",
+    "skillId": "skill18",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-05-27T15:08:36.125Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev15-skill1",
+    "developerId": "dev15",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-07-09T02:22:43.324Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev15-skill3",
+    "developerId": "dev15",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-08-19T20:21:27.878Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev15-skill4",
+    "developerId": "dev15",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2026-01-18T12:50:32.418Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev16-skill1",
+    "developerId": "dev16",
+    "skillId": "skill1",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-12-15T22:46:06.013Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev16-skill32",
+    "developerId": "dev16",
+    "skillId": "skill32",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-20T12:26:14.026Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev16-skill33",
+    "developerId": "dev16",
+    "skillId": "skill33",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-01T05:33:44.572Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev16-skill2",
+    "developerId": "dev16",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-07-08T19:01:49.536Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev16-skill3",
+    "developerId": "dev16",
+    "skillId": "skill3",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-09-20T01:03:01.576Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev16-skill4",
+    "developerId": "dev16",
+    "skillId": "skill4",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-06-24T15:54:37.578Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev17-skill4",
+    "developerId": "dev17",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-11-12T14:18:18.606Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev17-skill34",
+    "developerId": "dev17",
+    "skillId": "skill34",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-05-29T12:42:39.600Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev17-skill5",
+    "developerId": "dev17",
+    "skillId": "skill5",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-03-25T07:48:41.961Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev17-skill1",
+    "developerId": "dev17",
+    "skillId": "skill1",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-11-26T07:29:49.471Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev17-skill2",
+    "developerId": "dev17",
+    "skillId": "skill2",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-02-26T17:11:37.464Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev17-skill3",
+    "developerId": "dev17",
+    "skillId": "skill3",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-07-03T15:55:56.860Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev18-skill3",
+    "developerId": "dev18",
+    "skillId": "skill3",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-06-01T05:39:28.208Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev18-skill35",
+    "developerId": "dev18",
+    "skillId": "skill35",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-12-26T07:48:10.257Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev18-skill36",
+    "developerId": "dev18",
+    "skillId": "skill36",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-10-08T11:37:17.247Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev18-skill1",
+    "developerId": "dev18",
+    "skillId": "skill1",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-11-25T01:01:25.243Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev18-skill2",
+    "developerId": "dev18",
+    "skillId": "skill2",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-03-12T15:09:51.431Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev18-skill4",
+    "developerId": "dev18",
+    "skillId": "skill4",
+    "level": 3,
+    "xp": 300,
+    "verified": false,
+    "lastUsedDate": "2025-08-08T13:34:08.537Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev19-skill37",
+    "developerId": "dev19",
+    "skillId": "skill37",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-12-15T03:02:38.306Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev19-skill38",
+    "developerId": "dev19",
+    "skillId": "skill38",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-07-09T07:11:26.576Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev19-skill39",
+    "developerId": "dev19",
+    "skillId": "skill39",
+    "level": 4,
+    "xp": 400,
+    "verified": true,
+    "lastUsedDate": "2025-07-08T13:38:33.308Z",
+    "projectCount": 4
+  },
+  {
+    "id": "dev19-skill1",
+    "developerId": "dev19",
+    "skillId": "skill1",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-10-22T00:38:16.872Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev19-skill2",
+    "developerId": "dev19",
+    "skillId": "skill2",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-06-19T17:00:32.096Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev19-skill3",
+    "developerId": "dev19",
+    "skillId": "skill3",
+    "level": 5,
+    "xp": 500,
+    "verified": true,
+    "lastUsedDate": "2025-07-11T15:42:15.332Z",
+    "projectCount": 3
+  },
+  {
+    "id": "dev20-skill40",
+    "developerId": "dev20",
+    "skillId": "skill40",
+    "level": 1,
+    "xp": 100,
+    "verified": false,
+    "lastUsedDate": "2025-09-16T04:52:33.876Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev20-skill41",
+    "developerId": "dev20",
+    "skillId": "skill41",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-12-07T08:02:26.252Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev20-skill27",
+    "developerId": "dev20",
+    "skillId": "skill27",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-06-27T22:47:04.976Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev20-skill1",
+    "developerId": "dev20",
+    "skillId": "skill1",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-03-28T03:40:10.432Z",
+    "projectCount": 2
+  },
+  {
+    "id": "dev20-skill2",
+    "developerId": "dev20",
+    "skillId": "skill2",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2025-04-30T03:57:27.777Z",
+    "projectCount": 1
+  },
+  {
+    "id": "dev20-skill3",
+    "developerId": "dev20",
+    "skillId": "skill3",
+    "level": 2,
+    "xp": 200,
+    "verified": false,
+    "lastUsedDate": "2026-01-16T18:25:47.993Z",
+    "projectCount": 2
+  }
+]

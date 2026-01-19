@@ -1,0 +1,207 @@
+[
+  {
+    "id": "skill1",
+    "name": "Java",
+    "category": "language"
+  },
+  {
+    "id": "skill2",
+    "name": "React",
+    "category": "framework"
+  },
+  {
+    "id": "skill3",
+    "name": "AWS",
+    "category": "cloud"
+  },
+  {
+    "id": "skill4",
+    "name": "Node.js",
+    "category": "framework"
+  },
+  {
+    "id": "skill5",
+    "name": "MongoDB",
+    "category": "tool"
+  },
+  {
+    "id": "skill6",
+    "name": "TypeScript",
+    "category": "language"
+  },
+  {
+    "id": "skill7",
+    "name": "CSS",
+    "category": "language"
+  },
+  {
+    "id": "skill8",
+    "name": "Docker",
+    "category": "tool"
+  },
+  {
+    "id": "skill9",
+    "name": "Kubernetes",
+    "category": "tool"
+  },
+  {
+    "id": "skill10",
+    "name": "Selenium",
+    "category": "tool"
+  },
+  {
+    "id": "skill11",
+    "name": "Jest",
+    "category": "tool"
+  },
+  {
+    "id": "skill12",
+    "name": "Python",
+    "category": "language"
+  },
+  {
+    "id": "skill13",
+    "name": "TensorFlow",
+    "category": "framework"
+  },
+  {
+    "id": "skill14",
+    "name": "SQL",
+    "category": "language"
+  },
+  {
+    "id": "skill15",
+    "name": "Swift",
+    "category": "language"
+  },
+  {
+    "id": "skill16",
+    "name": "Kotlin",
+    "category": "language"
+  },
+  {
+    "id": "skill17",
+    "name": "React Native",
+    "category": "framework"
+  },
+  {
+    "id": "skill18",
+    "name": "JavaScript",
+    "category": "language"
+  },
+  {
+    "id": "skill19",
+    "name": "Azure",
+    "category": "cloud"
+  },
+  {
+    "id": "skill20",
+    "name": "Terraform",
+    "category": "tool"
+  },
+  {
+    "id": "skill21",
+    "name": "PyTorch",
+    "category": "framework"
+  },
+  {
+    "id": "skill22",
+    "name": "NLP",
+    "category": "primary"
+  },
+  {
+    "id": "skill23",
+    "name": "Figma",
+    "category": "tool"
+  },
+  {
+    "id": "skill24",
+    "name": "Adobe XD",
+    "category": "tool"
+  },
+  {
+    "id": "skill25",
+    "name": "HTML",
+    "category": "language"
+  },
+  {
+    "id": "skill26",
+    "name": "Spring Boot",
+    "category": "framework"
+  },
+  {
+    "id": "skill27",
+    "name": "PostgreSQL",
+    "category": "tool"
+  },
+  {
+    "id": "skill28",
+    "name": "MySQL",
+    "category": "tool"
+  },
+  {
+    "id": "skill29",
+    "name": "Django",
+    "category": "framework"
+  },
+  {
+    "id": "skill30",
+    "name": "Flask",
+    "category": "framework"
+  },
+  {
+    "id": "skill31",
+    "name": "Redux",
+    "category": "framework"
+  },
+  {
+    "id": "skill32",
+    "name": "Spring",
+    "category": "framework"
+  },
+  {
+    "id": "skill33",
+    "name": "Hibernate",
+    "category": "framework"
+  },
+  {
+    "id": "skill34",
+    "name": "Express",
+    "category": "framework"
+  },
+  {
+    "id": "skill35",
+    "name": "Lambda",
+    "category": "cloud"
+  },
+  {
+    "id": "skill36",
+    "name": "S3",
+    "category": "cloud"
+  },
+  {
+    "id": "skill37",
+    "name": ".NET",
+    "category": "framework"
+  },
+  {
+    "id": "skill38",
+    "name": "C#",
+    "category": "language"
+  },
+  {
+    "id": "skill39",
+    "name": "SQL Server",
+    "category": "tool"
+  },
+  {
+    "id": "skill40",
+    "name": "Go",
+    "category": "language"
+  },
+  {
+    "id": "skill41",
+    "name": "Gin",
+    "category": "framework"
+  }
+]

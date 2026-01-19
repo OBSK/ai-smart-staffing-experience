@@ -1,0 +1,590 @@
+[
+  {
+    "id": "event1",
+    "developerId": "dev1",
+    "date": "2024-12-01T10:00:00Z",
+    "status": "published",
+    "title": "Kafka Consumer Refactoring",
+    "summary": "Refactored Kafka consumer for better performance.",
+    "xpGained": 150,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill1",
+          "name": "Java",
+          "oldLevel": 4,
+          "newLevel": 5,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 85,
+      "tags": ["High Performance", "Refactoring"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence1",
+      "rawText": "Refactored the Kafka consumer to handle 50k TPS.",
+      "files": ["kafka_refactor.pdf"],
+      "sourceUrl": "https://github.com/example/pr1"
+    }
+  },
+  {
+    "id": "event2",
+    "developerId": "dev1",
+    "date": "2024-10-15T14:30:00Z",
+    "status": "published",
+    "title": "React Component Optimization",
+    "summary": "Optimized React components for faster rendering.",
+    "xpGained": 100,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill2",
+          "name": "React",
+          "oldLevel": 4,
+          "newLevel": 5,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 90,
+      "tags": ["Optimization", "Frontend"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence2",
+      "rawText": "Improved rendering speed by 40%.",
+      "files": ["react_optimize.js"],
+      "sourceUrl": "https://github.com/example/pr2"
+    }
+  },
+  {
+    "id": "event3",
+    "developerId": "dev2",
+    "date": "2024-11-20T09:15:00Z",
+    "status": "published",
+    "title": "Node.js API Development",
+    "summary": "Developed REST API using Node.js.",
+    "xpGained": 120,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill4",
+          "name": "Node.js",
+          "oldLevel": 2,
+          "newLevel": 3,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 80,
+      "tags": ["API", "Backend"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence3",
+      "rawText": "Built API with 10 endpoints.",
+      "files": ["api_code.js"],
+      "sourceUrl": "https://github.com/example/pr3"
+    }
+  },
+  {
+    "id": "event4",
+    "developerId": "dev3",
+    "date": "2024-09-10T11:45:00Z",
+    "status": "published",
+    "title": "TypeScript Migration",
+    "summary": "Migrated JavaScript codebase to TypeScript.",
+    "xpGained": 130,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill6",
+          "name": "TypeScript",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 88,
+      "tags": ["Migration", "TypeScript"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence4",
+      "rawText": "Converted 500 lines of JS to TS.",
+      "files": ["migration.ts"],
+      "sourceUrl": "https://github.com/example/pr4"
+    }
+  },
+  {
+    "id": "event5",
+    "developerId": "dev4",
+    "date": "2024-08-05T16:20:00Z",
+    "status": "published",
+    "title": "Kubernetes Deployment",
+    "summary": "Deployed application on Kubernetes cluster.",
+    "xpGained": 140,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill9",
+          "name": "Kubernetes",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 92,
+      "tags": ["Deployment", "Cloud"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence5",
+      "rawText": "Set up K8s cluster for production.",
+      "files": ["k8s.yaml"],
+      "sourceUrl": "https://github.com/example/pr5"
+    }
+  },
+  {
+    "id": "event6",
+    "developerId": "dev5",
+    "date": "2024-07-12T13:10:00Z",
+    "status": "published",
+    "title": "Selenium Test Automation",
+    "summary": "Automated UI tests with Selenium.",
+    "xpGained": 110,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill10",
+          "name": "Selenium",
+          "oldLevel": 1,
+          "newLevel": 2,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 75,
+      "tags": ["Testing", "Automation"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence6",
+      "rawText": "Created 20 automated tests.",
+      "files": ["selenium_tests.py"],
+      "sourceUrl": "https://github.com/example/pr6"
+    }
+  },
+  {
+    "id": "event7",
+    "developerId": "dev6",
+    "date": "2024-06-18T08:30:00Z",
+    "status": "published",
+    "title": "ML Model Training",
+    "summary": "Trained machine learning model for prediction.",
+    "xpGained": 160,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill13",
+          "name": "TensorFlow",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 95,
+      "tags": ["Machine Learning", "AI"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence7",
+      "rawText": "Achieved 90% accuracy.",
+      "files": ["model.py"],
+      "sourceUrl": "https://github.com/example/pr7"
+    }
+  },
+  {
+    "id": "event8",
+    "developerId": "dev7",
+    "date": "2024-05-22T15:45:00Z",
+    "status": "published",
+    "title": "React Native App",
+    "summary": "Developed mobile app with React Native.",
+    "xpGained": 135,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill17",
+          "name": "React Native",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 87,
+      "tags": ["Mobile", "Cross-Platform"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence8",
+      "rawText": "Built app for iOS and Android.",
+      "files": ["app.js"],
+      "sourceUrl": "https://github.com/example/pr8"
+    }
+  },
+  {
+    "id": "event9",
+    "developerId": "dev8",
+    "date": "2024-04-09T10:00:00Z",
+    "status": "published",
+    "title": "Full-Stack Development",
+    "summary": "Built full-stack application.",
+    "xpGained": 125,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill18",
+          "name": "JavaScript",
+          "oldLevel": 2,
+          "newLevel": 3,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 82,
+      "tags": ["Full-Stack", "Web"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence9",
+      "rawText": "Integrated frontend and backend.",
+      "files": ["fullstack.js"],
+      "sourceUrl": "https://github.com/example/pr9"
+    }
+  },
+  {
+    "id": "event10",
+    "developerId": "dev9",
+    "date": "2024-03-15T12:15:00Z",
+    "status": "published",
+    "title": "Terraform Infrastructure",
+    "summary": "Provisioned infrastructure with Terraform.",
+    "xpGained": 145,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill20",
+          "name": "Terraform",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 89,
+      "tags": ["Infrastructure", "IaC"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence10",
+      "rawText": "Automated cloud setup.",
+      "files": ["infra.tf"],
+      "sourceUrl": "https://github.com/example/pr10"
+    }
+  },
+  {
+    "id": "event11",
+    "developerId": "dev10",
+    "date": "2024-02-20T17:30:00Z",
+    "status": "published",
+    "title": "NLP Model Development",
+    "summary": "Developed NLP model for text analysis.",
+    "xpGained": 170,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill22",
+          "name": "NLP",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 93,
+      "tags": ["NLP", "AI"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence11",
+      "rawText": "Processed large text datasets.",
+      "files": ["nlp.py"],
+      "sourceUrl": "https://github.com/example/pr11"
+    }
+  },
+  {
+    "id": "event12",
+    "developerId": "dev11",
+    "date": "2024-01-12T14:20:00Z",
+    "status": "published",
+    "title": "UI Design with Figma",
+    "summary": "Designed user interfaces in Figma.",
+    "xpGained": 105,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill23",
+          "name": "Figma",
+          "oldLevel": 1,
+          "newLevel": 2,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 78,
+      "tags": ["Design", "UI/UX"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence12",
+      "rawText": "Created 10 screen designs.",
+      "files": ["designs.fig"],
+      "sourceUrl": "https://github.com/example/pr12"
+    }
+  },
+  {
+    "id": "event13",
+    "developerId": "dev12",
+    "date": "2023-12-08T09:45:00Z",
+    "status": "published",
+    "title": "Spring Boot Microservice",
+    "summary": "Built microservice with Spring Boot.",
+    "xpGained": 155,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill26",
+          "name": "Spring Boot",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 91,
+      "tags": ["Microservices", "Java"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence13",
+      "rawText": "Implemented REST API.",
+      "files": ["microservice.java"],
+      "sourceUrl": "https://github.com/example/pr13"
+    }
+  },
+  {
+    "id": "event14",
+    "developerId": "dev13",
+    "date": "2023-11-20T13:00:00Z",
+    "status": "published",
+    "title": "React App Development",
+    "summary": "Developed React application.",
+    "xpGained": 140,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill2",
+          "name": "React",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 86,
+      "tags": ["Frontend", "React"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence14",
+      "rawText": "Built interactive UI.",
+      "files": ["react_app.js"],
+      "sourceUrl": "https://github.com/example/pr14"
+    }
+  },
+  {
+    "id": "event15",
+    "developerId": "dev14",
+    "date": "2023-10-15T16:30:00Z",
+    "status": "published",
+    "title": "Django Web App",
+    "summary": "Built web app with Django.",
+    "xpGained": 125,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill29",
+          "name": "Django",
+          "oldLevel": 2,
+          "newLevel": 3,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 83,
+      "tags": ["Web", "Python"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence15",
+      "rawText": "Created user authentication.",
+      "files": ["django_app.py"],
+      "sourceUrl": "https://github.com/example/pr15"
+    }
+  },
+  {
+    "id": "event16",
+    "developerId": "dev15",
+    "date": "2023-09-10T10:20:00Z",
+    "status": "published",
+    "title": "Redux State Management",
+    "summary": "Implemented Redux for state management.",
+    "xpGained": 130,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill31",
+          "name": "Redux",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 88,
+      "tags": ["State Management", "React"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence16",
+      "rawText": "Managed complex app state.",
+      "files": ["redux.js"],
+      "sourceUrl": "https://github.com/example/pr16"
+    }
+  },
+  {
+    "id": "event17",
+    "developerId": "dev16",
+    "date": "2023-08-05T15:10:00Z",
+    "status": "published",
+    "title": "Spring Framework Upgrade",
+    "summary": "Upgraded application to latest Spring version.",
+    "xpGained": 150,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill32",
+          "name": "Spring",
+          "oldLevel": 4,
+          "newLevel": 5,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 90,
+      "tags": ["Upgrade", "Java"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence17",
+      "rawText": "Migrated legacy code.",
+      "files": ["spring_upgrade.java"],
+      "sourceUrl": "https://github.com/example/pr17"
+    }
+  },
+  {
+    "id": "event18",
+    "developerId": "dev17",
+    "date": "2023-07-22T11:00:00Z",
+    "status": "published",
+    "title": "Express API Development",
+    "summary": "Developed API with Express.js.",
+    "xpGained": 115,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill34",
+          "name": "Express",
+          "oldLevel": 2,
+          "newLevel": 3,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 80,
+      "tags": ["API", "Node.js"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence18",
+      "rawText": "Built scalable API.",
+      "files": ["express_api.js"],
+      "sourceUrl": "https://github.com/example/pr18"
+    }
+  },
+  {
+    "id": "event19",
+    "developerId": "dev18",
+    "date": "2023-06-18T14:45:00Z",
+    "status": "published",
+    "title": "AWS Lambda Function",
+    "summary": "Deployed serverless function on AWS.",
+    "xpGained": 135,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill35",
+          "name": "Lambda",
+          "oldLevel": 3,
+          "newLevel": 4,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 87,
+      "tags": ["Serverless", "AWS"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence19",
+      "rawText": "Optimized for cost and performance.",
+      "files": ["lambda.js"],
+      "sourceUrl": "https://github.com/example/pr19"
+    }
+  },
+  {
+    "id": "event20",
+    "developerId": "dev19",
+    "date": "2023-05-12T12:30:00Z",
+    "status": "published",
+    "title": ".NET Core Migration",
+    "summary": "Migrated to .NET Core.",
+    "xpGained": 160,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill37",
+          "name": ".NET",
+          "oldLevel": 4,
+          "newLevel": 5,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 92,
+      "tags": ["Migration", ".NET"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence20",
+      "rawText": "Updated framework version.",
+      "files": ["dotnet_migration.cs"],
+      "sourceUrl": "https://github.com/example/pr20"
+    }
+  },
+  {
+    "id": "event21",
+    "developerId": "dev20",
+    "date": "2023-04-08T17:15:00Z",
+    "status": "published",
+    "title": "Go API Development",
+    "summary": "Built API with Go.",
+    "xpGained": 110,
+    "insights": {
+      "skillUpdates": [
+        {
+          "skillId": "skill40",
+          "name": "Go",
+          "oldLevel": 1,
+          "newLevel": 2,
+          "isNew": false
+        }
+      ],
+      "confidenceScore": 75,
+      "tags": ["API", "Go"]
+    },
+    "evidenceRef": {
+      "evidenceId": "evidence21",
+      "rawText": "Simple REST API.",
+      "files": ["go_api.go"],
+      "sourceUrl": "https://github.com/example/pr21"
+    }
+  }
+]
