@@ -1,50 +1,223 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ntt-blue: #0060df;
+  --ntt-blue-dark: #004bb3;
+  --ntt-blue-soft: rgba(0, 96, 223, 0.03);
+  --ntt-blue-glow: rgba(0, 96, 223, 0.15);
+  --success-green: #10b981;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --modal-overlay: rgba(15, 23, 42, 0.45);
+  color-scheme: light;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --glass-bg: rgba(15, 23, 42, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --modal-overlay: rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
 }
-
-html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  font-family: "Inter", sans-serif;
+  @apply antialiased;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-display: block;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 30px -10px rgba(0, 96, 223, 0.05);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.form-input {
+  @apply w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:ring-2 focus:ring-[var(--ntt-blue)] focus:border-transparent transition-all outline-none;
+}
+.modal-overlay {
+  @apply fixed inset-0 bg-slate-900/40 z-[100] flex items-center justify-center p-6;
+}
+.nav-link {
+  @apply text-sm font-medium text-slate-500 hover:text-[var(--ntt-blue)] transition-colors relative py-2;
+}
+.nav-link.active {
+  @apply text-[var(--ntt-blue)];
+}
+.nav-link.active::after {
+  content: "";
+  @apply absolute bottom-0 left-0 w-full h-0.5 bg-[var(--ntt-blue)] rounded-full;
+}
+.status-badge {
+  @apply px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border backdrop-blur-md;
+}
+.badge-pending {
+  @apply bg-amber-50/50 text-amber-600 border-amber-200/50 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800/30;
+}
+.badge-unassigned {
+  @apply bg-slate-100/50 text-slate-600 border-slate-200/50 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700/30;
+}
+.badge-onproject {
+  @apply bg-blue-50/50 text-blue-600 border-blue-200/50 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800/30;
+}
+.filter-chip {
+  @apply px-4 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2;
+}
+.filter-chip.active {
+  @apply bg-[var(--ntt-blue)] text-white border-transparent shadow-md shadow-blue-500/20;
+}
+.filter-chip.inactive {
+  @apply bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800 hover:border-slate-300;
+}
+#share-popover:target {
+  display: block;
+}
+.share-btn-glass {
+  @apply bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/60 dark:hover:bg-white/10 transition-all;
 }
 
-.imgDark {
-  display: none;
+/* Skill Tags for Search Match & Developer */
+.skill-tag {
+  @apply px-3 py-1.5 rounded-lg text-[11px] font-bold tracking-tight transition-all border flex items-center gap-2 whitespace-nowrap shrink-0 hover:scale-[1.02] cursor-default;
+}
+.skill-tag-primary {
+  @apply bg-blue-50/50 dark:bg-blue-900/20 border-blue-100/50 dark:border-blue-800/50 text-[var(--ntt-blue)] dark:text-blue-400;
+}
+.skill-tag-cloud {
+  @apply bg-emerald-50/50 dark:bg-emerald-900/20 border-emerald-100/50 dark:border-emerald-800/50 text-emerald-600 dark:text-emerald-400;
+}
+.skill-tag-framework {
+  @apply bg-purple-50/50 dark:bg-purple-900/20 border-purple-100/50 dark:border-purple-800/50 text-purple-600 dark:text-purple-400;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+/* Level Indicator */
+.level-indicator {
+  @apply flex items-center gap-1 ml-1;
+}
+.level-dot {
+  @apply w-2 h-2 rounded-full bg-current opacity-30; /* slightly larger & more visible when inactive */
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset; /* subtle inner contrast */
+}
+.level-dot.active {
+  @apply opacity-100; /* active dots fully opaque */
+  box-shadow: 0 0 6px rgba(0,96,223,0.12); /* subtle glow for active */
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+
+/* Timeline */
+.timeline-line::before {
+  content: "";
+  @apply absolute left-4 top-0 bottom-0 w-px bg-slate-200 dark:bg-slate-800;
+}
+
+/* Modal Blur */
+.modal-blur {
+  backdrop-filter: blur(12px);
+}
+
+/* Content Card */
+.content-card {
+  @apply bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-sm transition-all;
+}
+
+/* AI Orb Animation */
+.ai-orb-container {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+.ai-orb {
+  position: absolute;
+  inset: 15%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    var(--ntt-blue),
+    var(--ntt-blue-dark)
+  );
+  border-radius: 50%;
+  filter: blur(1px);
+  box-shadow: 0 0 50px var(--ntt-blue-glow),
+    inset 0 0 20px rgba(255, 255, 255, 0.2);
+  animation: pulse 4s ease-in-out infinite;
+}
+.ai-orb-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--ntt-blue-glow);
+  border-radius: 50%;
+  animation: spin 10s linear infinite;
+}
+.ai-orb-ring-inner {
+  position: absolute;
+  inset: -15px;
+  border: 1px dashed var(--ntt-blue-glow);
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: spin-reverse 15s linear infinite;
+}
+.ai-orb-ring-outer {
+  position: absolute;
+  inset: -30px;
+  border: 0.5px solid rgba(0, 96, 223, 0.1);
+  border-radius: 50%;
+  animation: spin 20s linear infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+    filter: blur(1px);
   }
-
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+    filter: blur(3px);
+    box-shadow: 0 0 70px var(--ntt-blue);
   }
 }
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes progress-fill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 68%;
+  }
+}
+.animate-progress {
+  animation: progress-fill 8s ease-in-out forwards;
+}
+
+input:focus { outline: none; }

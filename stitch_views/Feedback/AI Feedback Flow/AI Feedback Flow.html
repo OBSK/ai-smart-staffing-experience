@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Feedback Flow | Alexander Wright | SSX-AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --ntt-blue: #0060DF;
+            --ntt-blue-soft: rgba(0, 96, 223, 0.04);
+            --ntt-blue-glow: rgba(0, 96, 223, 0.12);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.8);
+        }
+        .dark {
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #E0F2FE 0%, #F8FAFC 40%, #F1F5F9 100%);
+        }
+        .dark body {
+            background: radial-gradient(circle at top right, #0F172A 0%, #020617 100%);
+        }
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+        }
+        .rating-star:hover {
+            color: var(--ntt-blue);
+            transform: scale(1.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+<nav class="w-full border-b border-slate-200/40 dark:border-slate-800/40 relative z-50 shrink-0">
+<div class="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 bg-[var(--ntt-blue)] rounded-xl flex items-center justify-center text-white shadow-xl shadow-blue-500/20">
+<span class="material-symbols-outlined text-xl">hub</span>
+</div>
+<span class="font-black text-lg tracking-tighter uppercase">SSX-AI</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-white/50 dark:bg-slate-800/50 rounded-full border border-slate-200/50 dark:border-slate-700/50">
+<span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+<span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">AI Engine Active</span>
+</div>
+<button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-[var(--ntt-blue)] transition-all" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined">contrast</span>
+</button>
+</div>
+</div>
+</nav>
+<main class="flex-1 max-w-7xl mx-auto w-full px-8 py-12 flex gap-12 relative z-10">
+<aside class="w-80 shrink-0">
+<div class="sticky top-12">
+<div class="glass-panel rounded-[40px] p-8 shadow-sm border-blue-100/30">
+<div class="relative w-40 h-40 mx-auto mb-8">
+<img alt="Alexander Wright" class="w-full h-full rounded-[36px] object-cover ring-4 ring-white dark:ring-slate-800 shadow-2xl" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M"/>
+<div class="absolute -bottom-2 -right-2 bg-emerald-500 w-10 h-10 rounded-2xl border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-white text-xl">verified</span>
+</div>
+</div>
+<div class="text-center mb-8">
+<h2 class="text-2xl font-black text-slate-900 dark:text-white mb-1">Alexander Wright</h2>
+<p class="text-sm font-bold text-[var(--ntt-blue)] uppercase tracking-wider">Principal Cloud Architect</p>
+</div>
+<div class="space-y-4 pt-8 border-t border-slate-100 dark:border-slate-800">
+<div class="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Project Context</span>
+<span class="text-slate-900 dark:text-white">Banking Infra</span>
+</div>
+<div class="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Engagement</span>
+<span class="text-slate-900 dark:text-white">6 Months</span>
+</div>
+<div class="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
+<span>Feedback Phase</span>
+<span class="text-slate-900 dark:text-white italic">2 of 5</span>
+</div>
+</div>
+</div>
+<button class="mt-6 w-full py-4 flex items-center justify-center gap-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors text-xs font-black uppercase tracking-widest">
+<span class="material-symbols-outlined text-lg">arrow_back</span>
+                Back to Team List
+            </button>
+</div>
+</aside>
+<section class="flex-1 flex flex-col gap-8">
+<div class="glass-panel rounded-[48px] p-12 shadow-2xl shadow-blue-500/5 border-blue-100/20 flex-1 flex flex-col">
+<div class="mb-10">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-8 h-8 bg-blue-50 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-[var(--ntt-blue)]">
+<span class="material-symbols-outlined text-xl">auto_awesome</span>
+</div>
+<span class="text-xs font-black uppercase tracking-[0.2em] text-[var(--ntt-blue)]">AI Guided Inquiry</span>
+</div>
+<h3 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white leading-tight mb-8">
+                    How did Alexander handle the cloud migration challenges during the Q3 sprint?
+                </h3>
+<div class="inline-flex items-center p-3 bg-white/40 dark:bg-slate-800/40 rounded-[24px] border border-white/60 dark:border-slate-700/60 shadow-inner backdrop-blur-md mb-8">
+<div class="flex gap-2 px-4 border-r border-slate-200 dark:border-slate-700 mr-4">
+<button class="material-symbols-outlined text-3xl text-slate-300 hover:text-amber-400 transition-all rating-star">star</button>
+<button class="material-symbols-outlined text-3xl text-slate-300 hover:text-amber-400 transition-all rating-star">star</button>
+<button class="material-symbols-outlined text-3xl text-slate-300 hover:text-amber-400 transition-all rating-star">star</button>
+<button class="material-symbols-outlined text-3xl text-slate-300 hover:text-amber-400 transition-all rating-star">star</button>
+<button class="material-symbols-outlined text-3xl text-slate-300 hover:text-amber-400 transition-all rating-star">star</button>
+</div>
+<span class="text-[10px] font-black uppercase tracking-wider text-slate-400 pr-4">Performance Rating</span>
+</div>
+<div class="mb-8">
+<p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 ml-1">Quick Response</p>
+<div class="flex flex-wrap gap-3">
+<button class="px-6 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-[var(--ntt-blue)] hover:bg-blue-50 dark:hover:bg-blue-900/20 text-slate-600 dark:text-slate-300 text-sm font-semibold transition-all hover:text-[var(--ntt-blue)]">
+                            Exceeded Expectations
+                        </button>
+<button class="px-6 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-[var(--ntt-blue)] hover:bg-blue-50 dark:hover:bg-blue-900/20 text-slate-600 dark:text-slate-300 text-sm font-semibold transition-all hover:text-[var(--ntt-blue)]">
+                            Met Goals
+                        </button>
+<button class="px-6 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-[var(--ntt-blue)] hover:bg-blue-50 dark:hover:bg-blue-900/20 text-slate-600 dark:text-slate-300 text-sm font-semibold transition-all hover:text-[var(--ntt-blue)]">
+                            Needs Improvement
+                        </button>
+</div>
+</div>
+</div>
+<div class="relative flex-1 flex flex-col">
+<div class="relative group">
+<textarea class="w-full bg-white/20 dark:bg-slate-900/20 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/40 text-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-600 resize-none leading-relaxed transition-all min-h-[160px]" placeholder="Add detailed comments or context here..."></textarea>
+<div class="absolute top-4 right-4">
+<button class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-[var(--ntt-blue)] hover:bg-blue-50 transition-all">
+<span class="material-symbols-outlined text-xl">mic</span>
+</button>
+</div>
+</div>
+<div class="py-6 flex flex-wrap gap-3">
+<div class="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/40 text-[var(--ntt-blue)] border border-blue-100 dark:border-blue-800 rounded-2xl text-xs font-bold">
+<span class="material-symbols-outlined text-sm">psychology</span>
+                        Problem Solving
+                    </div>
+<div class="flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800 rounded-2xl text-xs font-bold">
+<span class="material-symbols-outlined text-sm">groups</span>
+                        Technical Leadership
+                    </div>
+<div class="flex items-center gap-2 px-4 py-2 bg-slate-50 dark:bg-slate-800/60 text-slate-400 border border-slate-100 dark:border-slate-700 rounded-2xl text-xs font-bold italic">
+                        Capturing...
+                    </div>
+</div>
+<div class="flex items-center justify-between pt-8 border-t border-slate-100 dark:border-slate-800">
+<button class="flex items-center gap-3 px-8 py-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:scale-[1.02] active:scale-[0.98] transition-all font-bold text-sm shadow-xl shadow-slate-900/10">
+                        Continue Evaluation
+                        <span class="material-symbols-outlined">keyboard_arrow_right</span>
+</button>
+<div class="flex items-center gap-2 text-slate-400 font-medium text-xs">
+<span class="material-symbols-outlined text-sm">info</span>
+                        AI will summarize your inputs
+                    </div>
+</div>
+</div>
+</div>
+<div class="px-4">
+<div class="flex items-center justify-between mb-3 text-[11px] font-black uppercase tracking-widest text-slate-400">
+<span>Developer Evaluation</span>
+<span class="text-[var(--ntt-blue)] font-bold">40% Complete</span>
+</div>
+<div class="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full bg-[var(--ntt-blue)] rounded-full w-[40%] shadow-[0_0_12px_rgba(0,96,223,0.4)] transition-all duration-700"></div>
+</div>
+</div>
+</section>
+</main>
+<div class="fixed top-0 right-0 w-[600px] h-[600px] bg-blue-100/30 dark:bg-blue-900/10 rounded-full blur-[120px] -mr-48 -mt-48 pointer-events-none"></div>
+<div class="fixed bottom-0 left-0 w-[500px] h-[500px] bg-indigo-100/20 dark:bg-indigo-900/5 rounded-full blur-[100px] -ml-24 -mb-24 pointer-events-none"></div>
+
+</body></html>

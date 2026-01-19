@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NTT Manager: Pending Feedback Queue | SSX-AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --ntt-blue: #0056D2;
+            --ntt-blue-glow: rgba(0, 86, 210, 0.15);
+            --glass-white: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --premium-bg: #F8FAFC;
+        }
+        .dark {
+            --glass-white: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --premium-bg: #0B0F1A;
+        }
+        body { 
+            font-family: 'Inter', sans-serif;
+            background-color: var(--premium-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 86, 210, 0.04) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.04) 0px, transparent 50%);
+        }
+        .glass-morphism {
+            background: var(--glass-white);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+        .glass-popover {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 86, 210, 0.25);
+        }
+        .card-glow:hover {
+            box-shadow: 0 15px 35px rgba(0, 86, 210, 0.1);
+            transform: translateY(-2px);
+        }
+        .btn-premium {
+            background: linear-gradient(135deg, var(--ntt-blue) 0%, #1e40af 100%);
+            box-shadow: 0 6px 16px rgba(0, 86, 210, 0.2);
+        }
+        .nav-link {
+            @apply text-sm font-semibold text-slate-500 hover:text-[var(--ntt-blue)] transition-all flex items-center gap-2 px-1 py-2 relative;
+        }
+        .nav-link.active::after {
+            content: '';
+            @apply absolute bottom-0 left-0 w-full h-0.5 bg-[var(--ntt-blue)] rounded-full;
+        }
+        .nav-link.active {
+            @apply text-slate-900;
+        }
+        .status-badge {
+            @apply px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5;
+        }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-100 relative">
+<div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+<div class="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-400/5 rounded-full blur-[140px]"></div>
+<div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-400/5 rounded-full blur-[140px]"></div>
+</div>
+<nav class="sticky top-0 w-full bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/50 z-50">
+<div class="max-w-[1400px] mx-auto px-8 h-20 flex items-center justify-between">
+<div class="flex items-center gap-12">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-[var(--ntt-blue)] rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+<span class="material-symbols-outlined text-2xl font-light">reviews</span>
+</div>
+<div>
+<span class="font-black text-xl tracking-tight text-slate-900 dark:text-white uppercase">SSX<span class="text-blue-600">.</span>AI</span>
+<p class="text-[10px] font-bold text-slate-400 tracking-[0.2em] leading-none uppercase">Talent Management</p>
+</div>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="nav-link" href="#">OVERVIEW</a>
+<a class="nav-link active" href="#">PENDING FEEDBACK</a>
+<a class="nav-link" href="#">RESOURCES</a>
+<a class="nav-link" href="#">PERFORMANCE</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:bg-white dark:hover:bg-slate-800 transition-all">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-6 right-[148px] w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-slate-950"></span>
+</button>
+<div class="h-6 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
+<div class="flex items-center gap-3">
+<div class="text-right hidden sm:block">
+<p class="text-xs font-bold text-slate-900 dark:text-white">Marcus Vance</p>
+<p class="text-[10px] text-slate-500 font-semibold">Staffing Manager</p>
+</div>
+<img alt="User" class="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-800 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9c8Tw1T_4OrIFa6z0P6JT3ken0f4RG2ykSCp1rWT1aM141vkzS-8PRXr1FPlI-9Psr4nJwNC1GzZN3vKICdyMJSrUvmMiDDg3Yl-E62Ab2e6hzJgHjtLaCGBFy0h2t4eCDC_BBwKrM1GIwI3EsDpzeKUUgJaz5PaGdtolqklJ9zX2QM9MuRmGQuHbAi6yfZ4zr4HeUJkE5lsSDBLu7VJvtD_OT8ZGqV9txyl17uqAhjrWqJr6v5GvWdgX0DTmOzFPpZg3-mAwysw"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="flex-1 max-w-[1400px] mx-auto w-full px-8 py-10 flex flex-col gap-10">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="text-xs font-bold text-blue-600 uppercase tracking-widest">NTT Manager Dashboard</span>
+</div>
+<h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-2">Pending Feedback Queue</h1>
+<p class="text-slate-500 font-medium text-lg">Manage and track end-of-assignment evaluations for deployed talent.</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="glass-morphism px-5 py-3 rounded-2xl flex items-center gap-4 shadow-sm">
+<div class="w-10 h-10 bg-amber-50 dark:bg-amber-900/20 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-amber-600">hourglass_top</span>
+</div>
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Queue Status</p>
+<p class="text-lg font-bold text-slate-900 dark:text-white">12 Pending</p>
+</div>
+</div>
+<button class="glass-morphism h-12 px-5 rounded-2xl text-slate-600 hover:text-blue-600 flex items-center gap-2 font-bold transition-all">
+<span class="material-symbols-outlined text-xl">filter_list</span>
+<span class="text-sm">Filter</span>
+</button>
+</div>
+</div>
+<div class="grid gap-6">
+<div class="glass-morphism rounded-[2.5rem] p-8 flex flex-col lg:flex-row lg:items-center gap-10 card-glow transition-all duration-300">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative">
+<img alt="Alexander Wright" class="w-20 h-20 rounded-[2rem] object-cover ring-1 ring-slate-200 dark:ring-slate-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M"/>
+<div class="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900">
+<span class="material-symbols-outlined text-[14px] text-white font-bold">check_circle</span>
+</div>
+</div>
+<div>
+<div class="flex items-center gap-3 mb-1.5">
+<h3 class="text-xl font-bold text-slate-900 dark:text-white leading-tight">Alexander Wright</h3>
+<span class="status-badge bg-amber-50 dark:bg-amber-900/20 text-amber-600 border border-amber-100 dark:border-amber-800/30">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                            Awaiting Evaluation
+                        </span>
+</div>
+<p class="text-sm font-medium text-slate-500 flex items-center gap-2">
+<span class="font-bold text-slate-800 dark:text-slate-300">Project Banking Core Upgrade</span>
+<span class="w-1 h-1 rounded-full bg-slate-300"></span>
+<span class="text-slate-500">Banco Corporativo</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-16 px-10 border-l border-slate-200/60 dark:border-slate-800/60">
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Project End Date</p>
+<p class="text-sm font-bold text-slate-800 dark:text-slate-200">Oct 24, 2023</p>
+</div>
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Client Contact</p>
+<p class="text-sm font-bold text-slate-800 dark:text-slate-200">Sarah Jenkins</p>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-4">
+<button class="px-8 py-4 btn-premium text-white rounded-2xl font-bold text-sm flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]">
+<span class="material-symbols-outlined text-lg">link</span>
+                    Generate Feedback Link
+                </button>
+<button class="w-14 h-14 glass-morphism rounded-2xl flex items-center justify-center text-slate-400 hover:text-blue-600 transition-all">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="glass-morphism rounded-[2.5rem] p-8 flex flex-col lg:flex-row lg:items-center gap-10 card-glow transition-all duration-300">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative">
+<img alt="Elena Rodriguez" class="w-20 h-20 rounded-[2rem] object-cover ring-1 ring-slate-200 dark:ring-slate-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAneh6vvaWliYMsjTcAJ29pJKiA70x5I5CEyHqhFgKZUO1Ryfr8YOhuYefdLuglcvEnnYwGTarphdO-nYk4SP5U9h2mMYYpa8kA74z8Y_63bskwftAxGTC42vHZqA1DeGwMQV_KyAIwazdXB4HKque4akg7tUsZ3uqqis1dwngR76bUmqf4qlecCXV6t2f14y-iLvmlDCRp7sQnZFp_OihlrscHsUYDGByjXyQIaOS4UJPBNmtB__4eJd2VQR5lD5zlzRGms0QpP_s"/>
+<div class="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900">
+<span class="material-symbols-outlined text-[14px] text-white font-bold">check_circle</span>
+</div>
+</div>
+<div>
+<div class="flex items-center gap-3 mb-1.5">
+<h3 class="text-xl font-bold text-slate-900 dark:text-white leading-tight">Elena Rodriguez</h3>
+<span class="status-badge bg-amber-50 dark:bg-amber-900/20 text-amber-600 border border-amber-100 dark:border-amber-800/30">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            Awaiting Evaluation
+                        </span>
+</div>
+<p class="text-sm font-medium text-slate-500 flex items-center gap-2">
+<span class="font-bold text-slate-800 dark:text-slate-300">TechFlow Infrastructure Migration</span>
+<span class="w-1 h-1 rounded-full bg-slate-300"></span>
+<span class="text-slate-500">TechFlow Global</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-16 px-10 border-l border-slate-200/60 dark:border-slate-800/60">
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Project End Date</p>
+<p class="text-sm font-bold text-slate-800 dark:text-slate-200">Oct 22, 2023</p>
+</div>
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Client Contact</p>
+<p class="text-sm font-bold text-slate-800 dark:text-slate-200">David Miller</p>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-4">
+<button class="px-8 py-4 btn-premium text-white rounded-2xl font-bold text-sm flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]">
+<span class="material-symbols-outlined text-lg">link</span>
+                    Generate Feedback Link
+                </button>
+<button class="w-14 h-14 glass-morphism rounded-2xl flex items-center justify-center text-slate-400 hover:text-blue-600 transition-all">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="glass-morphism rounded-[2.5rem] p-8 flex flex-col lg:flex-row lg:items-center gap-10 card-glow transition-all duration-300 relative">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative">
+<img alt="Marcus King" class="w-20 h-20 rounded-[2rem] object-cover ring-1 ring-slate-200 dark:ring-slate-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M"/>
+<div class="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900">
+<span class="material-symbols-outlined text-[14px] text-white font-bold">check_circle</span>
+</div>
+</div>
+<div>
+<div class="flex items-center gap-3 mb-1.5">
+<h3 class="text-xl font-bold text-slate-900 dark:text-white leading-tight">Marcus King</h3>
+<span class="status-badge bg-amber-50 dark:bg-amber-900/20 text-amber-600 border border-amber-100 dark:border-amber-800/30">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            Awaiting Evaluation
+                        </span>
+</div>
+<p class="text-sm font-medium text-slate-500 flex items-center gap-2">
+<span class="font-bold text-slate-800 dark:text-slate-300">Internal AI Optimization</span>
+<span class="w-1 h-1 rounded-full bg-slate-300"></span>
+<span class="text-slate-500">NTT DATA Internal</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-16 px-10 border-l border-slate-200/60 dark:border-slate-800/60">
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Project End Date</p>
+<p class="text-sm font-bold text-slate-800 dark:text-slate-200">Oct 19, 2023</p>
+</div>
+<div>
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Client Contact</p>
+<p class="text-sm font-bold text-slate-800 dark:text-slate-200">System Admin</p>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-4 relative">
+<button class="px-8 py-4 bg-blue-500/10 text-blue-600 border border-blue-200 dark:border-blue-900/50 rounded-2xl font-bold text-sm flex items-center gap-2 ring-4 ring-blue-500/5">
+<span class="material-symbols-outlined text-lg">link</span>
+                    Generating...
+                </button>
+<button class="w-14 h-14 glass-morphism rounded-2xl flex items-center justify-center text-slate-400">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+<div class="absolute right-0 top-[110%] glass-popover p-8 rounded-[2.5rem] w-[380px] z-50 animate-in fade-in zoom-in duration-200">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+<h4 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-[0.2em]">Feedback Link Ready</h4>
+</div>
+<button class="text-slate-400 hover:text-slate-600 transition-colors">
+<span class="material-symbols-outlined text-lg">close</span>
+</button>
+</div>
+<p class="text-xs text-slate-500 mb-4 font-medium">Unique evaluation link for <span class="text-slate-900 dark:text-slate-200 font-bold">Marcus King</span>:</p>
+<div class="bg-slate-100 dark:bg-slate-800/80 rounded-2xl p-4 flex items-center gap-3 mb-6 border border-slate-200 dark:border-slate-700">
+<span class="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-400 truncate flex-1">ssx.ai/eval/78k_mking_77291</span>
+<button class="bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-600 text-[10px] font-bold uppercase hover:bg-slate-50 transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">content_copy</span>
+                            Copy
+                        </button>
+</div>
+<div class="space-y-3">
+<button class="w-full py-4 bg-[var(--ntt-blue)] text-white rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-3 hover:opacity-90 transition-all shadow-lg shadow-blue-500/20">
+<span class="material-symbols-outlined text-xl">send</span>
+                            Email to Client
+                        </button>
+<button class="w-full py-3 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white text-[10px] font-black uppercase tracking-widest transition-colors">
+                            View Preview
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-4 py-16 border-2 border-dashed border-slate-200 dark:border-slate-800/60 rounded-[3.5rem] flex flex-col items-center justify-center text-center">
+<div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-300 mb-4">
+<span class="material-symbols-outlined text-3xl">done_all</span>
+</div>
+<h4 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Queue Sync Active</h4>
+<p class="text-slate-500 max-w-md mx-auto">Showing 3 of 12 pending evaluations. Recent completions from Project Management are synced in real-time.</p>
+</div>
+</main>
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-4xl px-8 z-40">
+<div class="glass-morphism rounded-[3rem] px-12 py-6 shadow-2xl border border-white/60 flex items-center justify-between">
+<div class="flex items-center gap-16">
+<div class="flex flex-col">
+<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Queue Health</span>
+<span class="text-sm font-bold text-emerald-500 flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    High Efficiency
+                </span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Avg Lead Time</span>
+<span class="text-sm font-bold text-slate-900 dark:text-white">1.2 Days</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Feedback Rate</span>
+<span class="text-sm font-bold text-slate-900 dark:text-white">94%</span>
+</div>
+</div>
+<button class="px-10 py-4 bg-[var(--ntt-blue)] hover:bg-blue-700 text-white rounded-2xl font-bold text-sm btn-premium transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+            Bulk Send Requests
+        </button>
+</div>
+</div>
+
+</body></html>

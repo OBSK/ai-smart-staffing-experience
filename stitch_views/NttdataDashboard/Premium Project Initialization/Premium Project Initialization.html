@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Premium Project Initialization | SSX-AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --ntt-blue: #0060DF;
+            --ntt-blue-glow: rgba(0, 96, 223, 0.15);
+            --ntt-blue-soft: rgba(0, 96, 223, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --premium-gradient: linear-gradient(135deg, #f8faff 0%, #e0eaff 100%);
+        }
+        .dark {
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --premium-gradient: linear-gradient(135deg, #0b0f1a 0%, #161e31 100%);
+        }
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: var(--premium-gradient);
+            background-attachment: fixed;
+        }
+        .glass-morphism {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.04);
+        }
+        .premium-input {
+            @apply bg-white/40 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-700/50 rounded-xl px-4 py-3 outline-none transition-all duration-300;
+        }
+        .premium-input:focus {
+            @apply border-[var(--ntt-blue)] bg-white/60 dark:bg-slate-900/60;
+            box-shadow: 0 0 15px var(--ntt-blue-glow);
+        }
+        .ai-glow-chip {
+            @apply px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-300;
+            background: rgba(0, 96, 223, 0.08);
+            border: 1px solid rgba(0, 96, 223, 0.2);
+            color: var(--ntt-blue);
+            box-shadow: 0 0 10px rgba(0, 96, 223, 0.1);
+        }
+        .step-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,0,0,0.1), transparent);
+        }
+        .dark .step-line {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        }
+        .pulse-soft {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.98); }
+        }
+        .floating-nav {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 4rem);
+            max-width: 1000px;
+        }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 min-h-screen pb-40">
+<nav class="sticky top-0 w-full bg-white/40 dark:bg-slate-950/40 backdrop-blur-md border-b border-white/20 dark:border-slate-800/20 z-50">
+<div class="max-w-[1440px] mx-auto px-10 h-20 flex items-center justify-between">
+<div class="flex items-center gap-12">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-[var(--ntt-blue)] rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+<span class="material-symbols-outlined text-2xl">hub</span>
+</div>
+<span class="font-bold text-xl tracking-tight">SSX-AI</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-sm font-medium text-slate-500 hover:text-[var(--ntt-blue)]" href="#">Dashboard</a>
+<a class="text-sm font-medium text-slate-500 hover:text-[var(--ntt-blue)]" href="#">Discovery</a>
+<a class="text-sm font-medium text-slate-500 hover:text-[var(--ntt-blue)]" href="#">Talent Pool</a>
+<a class="text-sm font-bold text-[var(--ntt-blue)]" href="#">Projects</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-slate-400 hover:text-[var(--ntt-blue)] transition-all" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined">contrast</span>
+</button>
+<div class="w-10 h-10 rounded-full border border-white/40 overflow-hidden">
+<img alt="User" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9c8Tw1T_4OrIFa6z0P6JT3ken0f4RG2ykSCp1rWT1aM141vkzS-8PRXr1FPlI-9Psr4nJwNC1GzZN3vKICdyMJSrUvmMiDDg3Yl-E62Ab2e6hzJgHjtLaCGBFy0h2t4eCDC_BBwKrM1GIwI3EsDpzeKUUgJaz5PaGdtolqklJ9zX2QM9MuRmGQuHbAi6yfZ4zr4HeUJkE5lsSDBLu7VJvtD_OT8ZGqV9txyl17uqAhjrWqJr6v5GvWdgX0DTmOzFPpZg3-mAwysw"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="w-full flex flex-col relative max-w-[1100px] mx-auto pt-16 px-6">
+<div class="mb-16 flex flex-col items-center text-center">
+<h1 class="text-5xl font-black tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400">
+            Initialize New Project
+        </h1>
+<p class="text-slate-500 dark:text-slate-400 text-lg mb-12">Configure the workspace and seed AI context for optimal matching.</p>
+<div class="flex items-center gap-16 w-full max-w-2xl justify-center relative">
+<div class="absolute top-1/2 left-0 w-full step-line -z-10"></div>
+<div class="flex flex-col items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-[var(--ntt-blue)] text-white flex items-center justify-center shadow-xl shadow-blue-500/20 z-10">
+<span class="material-symbols-outlined text-sm">check</span>
+</div>
+<span class="text-xs font-bold uppercase tracking-widest text-[var(--ntt-blue)]">Setup</span>
+</div>
+<div class="flex flex-col items-center gap-3 opacity-40">
+<div class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center z-10">
+<span class="text-sm font-bold">2</span>
+</div>
+<span class="text-xs font-bold uppercase tracking-widest">Talent</span>
+</div>
+<div class="flex flex-col items-center gap-3 opacity-40">
+<div class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center z-10">
+<span class="text-sm font-bold">3</span>
+</div>
+<span class="text-xs font-bold uppercase tracking-widest">Review</span>
+</div>
+</div>
+</div>
+<div class="mb-10">
+<div class="glass-morphism rounded-2xl p-2 px-6 flex items-center gap-6">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-blue-500 text-xl animate-pulse">insights</span>
+</div>
+<span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">AI Extraction Signals</span>
+</div>
+<div class="flex-1 flex gap-3 overflow-x-auto no-scrollbar py-2">
+<div class="ai-glow-chip whitespace-nowrap">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+                    Hybrid Agile
+                </div>
+<div class="ai-glow-chip whitespace-nowrap">
+<span class="material-symbols-outlined text-[14px]">public</span>
+                    EMEA Region
+                </div>
+<div class="ai-glow-chip whitespace-nowrap">
+<span class="material-symbols-outlined text-[14px]">groups</span>
+                    Stakeholder Mgmt
+                </div>
+<div class="ai-glow-chip opacity-40 border-dashed border-slate-300 dark:border-slate-700 bg-transparent text-slate-400">
+                    Listening for more context...
+                </div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 gap-8">
+<div class="glass-morphism rounded-[40px] p-12 relative overflow-hidden">
+<div class="flex items-center gap-4 mb-10">
+<div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[var(--ntt-blue)]">corporate_fare</span>
+</div>
+<div>
+<h3 class="text-xl font-bold">Project Essentials</h3>
+<p class="text-xs text-slate-400 font-medium">Core metadata and timeline requirements</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="col-span-2">
+<label class="block text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3 ml-1">Client Organization</label>
+<input class="premium-input w-full text-lg font-medium" placeholder="e.g. BMW Group" type="text"/>
+</div>
+<div>
+<label class="block text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3 ml-1">Project Internal Title</label>
+<input class="premium-input w-full" placeholder="Project Odyssey" type="text"/>
+</div>
+<div>
+<label class="block text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3 ml-1">Internal Reference</label>
+<input class="premium-input w-full font-mono" placeholder="NTT-2024-089" type="text"/>
+</div>
+<div class="col-span-2">
+<label class="block text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6 ml-1">Engagement Timeline</label>
+<div class="grid grid-cols-2 gap-8">
+<div class="relative">
+<span class="absolute left-4 top-3 text-[10px] uppercase font-black text-slate-400">Start</span>
+<input class="premium-input w-full pt-8" type="date"/>
+</div>
+<div class="relative">
+<span class="absolute left-4 top-3 text-[10px] uppercase font-black text-slate-400">Est. End</span>
+<input class="premium-input w-full pt-8" type="date"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-morphism rounded-[40px] p-12 relative">
+<div class="flex justify-between items-start mb-10">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-indigo-500">auto_awesome</span>
+</div>
+<div>
+<h3 class="text-xl font-bold">AI Context Injection</h3>
+<p class="text-xs text-slate-400 font-medium">Power the matching engine with rich strategic context</p>
+</div>
+</div>
+<div class="px-3 py-1 bg-green-500/10 text-green-500 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 border border-green-500/20">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                    Live Processor Active
+                </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+<div class="lg:col-span-2">
+<div class="h-full min-h-[300px] rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col items-center justify-center p-8 text-center transition-all hover:bg-white dark:hover:bg-slate-800 hover:border-[var(--ntt-blue)] group cursor-pointer pulse-soft">
+<div class="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl shadow-sm flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl text-slate-300 group-hover:text-[var(--ntt-blue)]">upload_file</span>
+</div>
+<h4 class="font-bold text-slate-900 dark:text-white mb-2">Upload Strategy Docs</h4>
+<p class="text-sm text-slate-400 max-w-[200px]">Drop SOWs, RFPs, or Job Specs here. AI will extract skills instantly.</p>
+<div class="mt-6 px-4 py-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-[10px] font-bold text-slate-500">
+                            PDF, DOCX, TXT UP TO 25MB
+                        </div>
+</div>
+</div>
+<div class="lg:col-span-3">
+<div class="relative h-full">
+<textarea class="w-full h-full min-h-[300px] glass-morphism !bg-white/20 dark:!bg-slate-900/20 rounded-3xl p-8 text-sm leading-relaxed focus:ring-2 focus:ring-[var(--ntt-blue)]/20 focus:border-[var(--ntt-blue)] transition-all resize-none placeholder:text-slate-300 dark:placeholder:text-slate-600" placeholder="Type or paste high-level strategic requirements here... E.g., 'We need a lead architect who has navigated large-scale mergers and understands both legacy infrastructure and modern serverless paradigms...'"></textarea>
+<div class="absolute bottom-6 right-6 flex items-center gap-3">
+<button class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 hover:text-[var(--ntt-blue)] transition-all text-xs font-bold">
+<span class="material-symbols-outlined text-sm">magic_button</span>
+                                Enhance Input
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<div class="floating-nav">
+<div class="glass-morphism rounded-[24px] px-8 py-5 flex items-center justify-between shadow-2xl border-white/50 dark:border-slate-700/50">
+<button class="flex items-center gap-3 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+<span class="material-symbols-outlined text-xl">bookmark</span>
+<span class="text-sm font-bold">Save Draft</span>
+</button>
+<div class="flex items-center gap-8">
+<div class="hidden sm:flex flex-col items-end">
+<span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Current Progress</span>
+<span class="text-xs font-bold text-slate-900 dark:text-slate-200">Step 1: Workspace Setup</span>
+</div>
+<button class="group relative px-8 py-4 bg-[var(--ntt-blue)] text-white font-bold rounded-2xl flex items-center gap-3 transition-all hover:scale-[1.02] active:scale-[0.98] overflow-hidden shadow-xl shadow-blue-500/20">
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+<span>Next: Add Talent Pool</span>
+<span class="material-symbols-outlined text-xl">arrow_right_alt</span>
+</button>
+</div>
+</div>
+</div>
+<div class="fixed top-0 right-0 h-full w-[1px] bg-gradient-to-b from-transparent via-blue-500/10 to-transparent pointer-events-none"></div>
+<div class="fixed top-0 left-0 h-full w-[1px] bg-gradient-to-b from-transparent via-blue-500/10 to-transparent pointer-events-none"></div>
+
+</body></html>
