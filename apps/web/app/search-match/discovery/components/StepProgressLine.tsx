@@ -111,7 +111,7 @@ export default function StepProgressLine({
             <div className="w-14 h-14 rounded-full bg-[var(--ntt-blue)]/10 border border-[var(--ntt-blue)]/50 flex items-center justify-center backdrop-blur-xl animate-pulse">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
-                  key={current.id}
+                  key={current?.id}
                   initial={{ y: 20, opacity: 0, scale: 0.8 }}
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   exit={{ y: -20, opacity: 0, scale: 0.8 }}
@@ -122,7 +122,7 @@ export default function StepProgressLine({
                   }}
                   className="material-symbols-outlined text-[var(--ntt-blue)] text-3xl font-light"
                 >
-                  {current.icon}
+                  {current?.icon}
                 </motion.span>
               </AnimatePresence>
             </div>
@@ -155,7 +155,7 @@ export default function StepProgressLine({
         <div className="text-center mb-10">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={current.id}
+              key={current?.id}
               initial={{ opacity: 0, y: 15, filter: "blur(4px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -15, filter: "blur(4px)" }}
@@ -165,10 +165,10 @@ export default function StepProgressLine({
               }}
             >
               <h2 className="text-3xl md:text-4xl font-light text-slate-800 dark:text-white mb-3 tracking-tight">
-                {current.label}
+                {current?.label}
               </h2>
               <p className="text-lg font-normal text-slate-500 dark:text-slate-400">
-                {current.description}
+                {current?.description}
               </p>
             </motion.div>
           </AnimatePresence>
