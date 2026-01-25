@@ -4,17 +4,29 @@ interface ReviewModalProps {
   isOpen: boolean;
   feedback: string;
   setFeedback: (value: string) => void;
+  onSend: () => void;
   onApprove: () => void;
   onDiscard: () => void;
+  draft: {
+    label: string;
+    date: string;
+    title: string;
+    summary: string;
+    potentialGainXp: number;
+  };
 }
 
 export function ReviewModal({
   isOpen,
   feedback,
   setFeedback,
+  onSend,
   onApprove,
   onDiscard,
+  draft,
 }: ReviewModalProps) {
+  const isSendDisabled = feedback.trim().length === 0;
+
   return (
     <Modal
       isOpen={isOpen}
@@ -127,22 +139,17 @@ export function ReviewModal({
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-3">
                     <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/50 text-[10px] font-black text-[var(--ntt-blue)] rounded uppercase tracking-wider">
-                      Draft Entry
+                      {draft.label}
                     </span>
                     <span className="text-[11px] font-bold text-slate-400">
-                      May 24, 2024
+                      {draft.date}
                     </span>
                   </div>
                   <h4 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug mb-3">
-                    Technical Evidence: Real-time Distributed Cache Implementation
+                    {draft.title}
                   </h4>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Analysis of repository documentation confirms Ana successfully
-                    implemented a robust Redis-based caching layer. The
-                    implementation resulted in a 45% latency reduction.
-                    Demonstrated advanced mastery in React Server Components for
-                    seamless state synchronization across distributed
-                    environments.
+                    {draft.summary}
                   </p>
                 </div>
                 <div className="shrink-0">
@@ -150,7 +157,7 @@ export function ReviewModal({
                     <span className="text-[10px] uppercase tracking-tighter opacity-70 mb-0.5">
                       Potential Gain
                     </span>
-                    <span className="text-base">+145 XP</span>
+                    <span className="text-base">+{draft.potentialGainXp} XP</span>
                   </div>
                 </div>
               </div>
@@ -172,7 +179,15 @@ export function ReviewModal({
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
               />
-              <button className="p-3 bg-[var(--ntt-blue)] hover:bg-blue-700 rounded-xl text-white mr-1 transition-all shadow-lg shadow-blue-500/10">
+              <button
+                onClick={onSend}
+                disabled={isSendDisabled}
+                className={`p-3 rounded-xl text-white mr-1 transition-all shadow-lg shadow-blue-500/10 ${
+                  isSendDisabled
+                    ? "bg-slate-300 cursor-not-allowed"
+                    : "bg-[var(--ntt-blue)] hover:bg-blue-700"
+                }`}
+              >
                 <span className="material-symbols-outlined text-xl">send</span>
               </button>
             </div>

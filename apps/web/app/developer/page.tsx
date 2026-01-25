@@ -1,7 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import {
+  addDoc,
+  collection,
+  doc,
+  onSnapshot,
+  serverTimestamp,
+  Timestamp,
+  updateDoc,
+} from "firebase/firestore";
+import { db } from "../../lib/firebase";
 import { DeveloperNavbar } from "./_components/DeveloperNavbar";
 import { ProfileCard } from "./_components/ProfileCard";
 import { SkillsPanel } from "./_components/SkillsPanel";
@@ -12,7 +22,50 @@ import { ReviewModal } from "./_components/Modals/ReviewModal";
 import { SkillsModal } from "./_components/Modals/SkillsModal";
 import { AddSkillModal } from "./_components/Modals/AddSkillModal";
 import { AddProjectModal } from "./_components/Modals/AddProjectModal";
-import { ModalState, SkillTag, ProjectExperience } from "./_types";
+import {
+  ModalState,
+  ProjectExperience,
+  SkillCategoryOption,
+  SkillTag,
+} from "./_types";
+
+type EmployeeDoc = {
+  id: string;
+  fullName?: string;
+  name?: string;
+  role?: string;
+  profileImage?: string;
+  avatarUrl?: string;
+  bio?: string;
+  projectExperience?: {
+    id?: string;
+    title?: string;
+    duration?: string;
+    start?: Timestamp | Date | string;
+    end?: Timestamp | Date | string;
+    startDate?: Timestamp | Date | string;
+    endDate?: Timestamp | Date | string;
+    industry?: string;
+    description?: string;
+    logoUrl?: string;
+    autoSynced?: boolean;
+  }[];
+  skills?: {
+    primaryStack?: { name?: string; level?: number };
+    databases?: { name?: string; level?: number };
+    cloud?: { name?: string; level?: number };
+    tools?: { name?: string; level?: number };
+    frameworks?: { name?: string; level?: number };
+    programmingLanguages?: string[];
+    customSkills?: SkillTag[];
+    timeLine?: {
+      title?: string;
+      summary?: string;
+    };
+  };
+  updatedAt?: Timestamp | Date | string;
+  lastActive?: Timestamp | Date | string;
+};
 
 const primarySkills: SkillTag[] = [
   { name: "Java EE", level: 5, category: "primary" },
@@ -23,13 +76,7 @@ const primarySkills: SkillTag[] = [
   { name: "Redis", level: 3, category: "primary" },
 ];
 
-const cloudSkills: SkillTag[] = [
-  { name: "AWS EKS", level: 4, category: "cloud" },
-  { name: "Terraform", level: 3, category: "cloud" },
-  { name: "Docker", level: 4, category: "cloud" },
-  { name: "Kubernetes", level: 3, category: "cloud" },
-  { name: "CI/CD", level: 4, category: "cloud" },
-];
+const cloudSkills: SkillTag[] = [];
 
 const frameworkSkills: SkillTag[] = [
   { name: "React", level: 4, category: "framework" },
@@ -38,44 +85,21 @@ const frameworkSkills: SkillTag[] = [
   { name: "Vue.js", level: 2, category: "framework" },
 ];
 
-const projectExperiences: ProjectExperience[] = [
-  {
-    id: "1",
-    title: "Financial Nexus Cloud",
-    duration: "14 Months",
-    industry: "Fintech",
-    description:
-      "Lead architect for a multi-region Kafka deployment handling over 1M events per second. Reduced latency by 45%.",
-    logoUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBK5tW2djJO00AtuitYDtmloh66U_QG1c4hlhOOSDeNd1BsX4PxePSnUSNPK1uT_0PT2rekIWes2-tcHsPWtO4yf3GmsMBU0oVo9Z1Pnc9-RGA5oaf2Cy2OPqRoc1MAS56_jCZWV0XBYna49j41pRTZaO0vYaTSmexlsoutBUoBCpC2NK20ckSkyPWXAo9aKStlbbDeC09xY7PyOQG055Dv6_IOmoMfGsrTVPOOVQ1atZ035lkyEjZ0g9D2Bc-LFG2Aa_9cafifmIU",
-    autoSynced: true,
-  },
-  {
-    id: "2",
-    title: "Global Logistics Hub",
-    duration: "8 Months",
-    industry: "Supply Chain",
-    description:
-      "Engineered a React-based monitoring dashboard for real-time cargo tracking with advanced filtering and mapping.",
-    logoUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAy4vQxq3zTflkMrBK2Z0KstTfSYs3AtEo-RWvWVgoloSwPcG3CuET6kwoAl_WsfPaBFAx3yYEvKcc2CzxLa8uycb0Yz5DvFHy5mzAN6oa7bhskAbR1Gyhz7KDcsvcVi2d3YcdtWeGaB7hwH33xMKG_GSxPou9b9Fby9YOCINrIYlcm-B6sflfhqO4GlpuEGG9cE4kXBoCICoE2QPBryKs8rBiQVTOMIfTeZxr5p1zlkP9PtOwTveD8S7QT0iac9I8inwbaoyUecQk",
-    autoSynced: false,
-  },
-  {
-    id: "3",
-    title: "HealthTech AI API",
-    duration: "6 Months",
-    industry: "Healthcare",
-    description:
-      "Developed secure HIPAA-compliant microservices using Node.js and AWS Lambda. Integrated external AI models.",
-    logoUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAEArxrg_xmwq0--v_ubR8ek8p8nDxySaffnN5ivXzjK4gzk4RlHGhtp4qxKOOI0O_A_zO6BikcgSVzIVAfxwguDIwMQHm8PNHX0Pdibzz3ISdoSeYlkIC122Xvduy4KaJYG7ZaMad9Re5LVBs1cwTo5rMuQZLczKr62f-F76v7zCFtajGfqdjKsM3zm1o-lwnDe1BS_k7y-w6zeNiwHQqU1ttRU0nlYKemdX7XrGK7-SzqxZpxaC9VwZGdnvBvBx0ZTzlmIaaGF4c",
-    autoSynced: false,
-  },
-];
+const defaultSkillCategories: SkillCategoryOption[] = [];
+
+type CategoryDoc = {
+  name?: string;
+  label?: string;
+  title?: string;
+  value?: string;
+  slug?: string;
+  order?: number;
+};
 
 export default function DeveloperPage() {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const employeeId = searchParams.get("id") ?? searchParams.get("employeeId");
+  const [employee, setEmployee] = useState<EmployeeDoc | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [modalState, setModalState] = useState<ModalState>("none");
   const [feedback, setFeedback] = useState("");
@@ -84,9 +108,265 @@ export default function DeveloperPage() {
   const [selectedSkill, setSelectedSkill] = useState<SkillTag | null>(null);
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillLevel, setNewSkillLevel] = useState(1);
-  const [newSkillCategory, setNewSkillCategory] = useState<
-    "primary" | "cloud" | "framework"
-  >("primary");
+  const [newSkillCategory, setNewSkillCategory] =
+    useState<SkillTag["category"]>("primary");
+  const [skillCategories, setSkillCategories] = useState<
+    SkillCategoryOption[]
+  >(defaultSkillCategories);
+
+  useEffect(() => {
+    if (!employeeId) {
+      setEmployee(null);
+      return;
+    }
+
+    const employeeRef = doc(db, "employees", employeeId);
+    const unsubscribe = onSnapshot(employeeRef, (snapshot) => {
+      if (!snapshot.exists()) {
+        setEmployee(null);
+        return;
+      }
+      setEmployee({ id: snapshot.id, ...(snapshot.data() as EmployeeDoc) });
+    });
+
+    return () => unsubscribe();
+  }, [employeeId]);
+
+  useEffect(() => {
+    const categoriesRef = collection(db, "category");
+    const unsubscribe = onSnapshot(
+      categoriesRef,
+      (snapshot) => {
+        if (snapshot.empty) {
+          setSkillCategories(defaultSkillCategories);
+          return;
+        }
+
+        const next = snapshot.docs
+          .map((docSnap) => {
+            const data = docSnap.data() as CategoryDoc;
+            const value = String(data.value ?? data.slug ?? docSnap.id);
+            const label = String(data.title);
+            const order =
+              typeof data.order === "number" ? data.order : Number.POSITIVE_INFINITY;
+            return { value, label, order };
+          })
+          .sort((a, b) => {
+            if (a.order !== b.order) return a.order - b.order;
+            return a.label.localeCompare(b.label);
+          })
+          .map(({ value, label }) => ({ value, label }));
+
+        setSkillCategories(next.length ? next : defaultSkillCategories);
+      },
+      (error) => {
+        console.error("Failed to load skill categories:", error);
+        setSkillCategories(defaultSkillCategories);
+      },
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!skillCategories.length) return;
+    setNewSkillCategory((current) =>
+      skillCategories.some((category) => category.value === current)
+        ? current
+        : skillCategories[0].value,
+    );
+  }, [skillCategories]);
+
+  const derivedSkills = useMemo(() => {
+    if (!employee?.skills) {
+      return {
+        primary: primarySkills,
+        cloud: cloudSkills,
+        framework: frameworkSkills,
+      };
+    }
+
+    const toSkillTag = (
+      name: string | undefined,
+      level: number | undefined,
+      category: SkillTag["category"],
+    ) =>
+      name
+        ? {
+            name,
+            level: Math.min(5, Math.max(1, level ?? 3)),
+            category,
+          }
+        : null;
+
+    const primary = [
+      toSkillTag(
+        employee.skills.primaryStack?.name,
+        employee.skills.primaryStack?.level,
+        "primary",
+      ),
+      toSkillTag(
+        employee.skills.databases?.name,
+        employee.skills.databases?.level,
+        "primary",
+      ),
+      toSkillTag(
+        employee.skills.tools?.name,
+        employee.skills.tools?.level,
+        "primary",
+      ),
+    ].filter(Boolean) as SkillTag[];
+
+    const cloud = [
+      toSkillTag(
+        employee.skills.cloud?.name,
+        employee.skills.cloud?.level,
+        "cloud",
+      ),
+    ].filter(Boolean) as SkillTag[];
+
+    const framework = [
+      toSkillTag(
+        employee.skills.frameworks?.name,
+        employee.skills.frameworks?.level,
+        "framework",
+      ),
+    ].filter(Boolean) as SkillTag[];
+
+    return {
+      primary: primary.length ? primary : primarySkills,
+      cloud: cloud.length ? cloud : cloudSkills,
+      framework: framework.length ? framework : frameworkSkills,
+    };
+  }, [employee]);
+  const derivedSkillsWithCustom = useMemo(() => {
+    if (!employee?.skills?.customSkills?.length) return derivedSkills;
+
+    const clampLevel = (level?: number) =>
+      Math.min(5, Math.max(1, level ?? 3));
+
+    const normalizeCustom = (skills: SkillTag[]) =>
+      skills.map((skill) => ({
+        ...skill,
+        level: clampLevel(skill.level),
+      }));
+
+    const custom = normalizeCustom(employee.skills.customSkills);
+
+    const mergeSkills = (base: SkillTag[], category: SkillTag["category"]) => {
+      const merged = [...base, ...custom.filter((s) => s.category === category)];
+      const seen = new Set<string>();
+      return merged.filter((skill) => {
+        const key = `${skill.category}:${skill.name.toLowerCase()}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    };
+
+    return {
+      primary: mergeSkills(derivedSkills.primary, "primary"),
+      cloud: mergeSkills(derivedSkills.cloud, "cloud"),
+      framework: mergeSkills(derivedSkills.framework, "framework"),
+    };
+  }, [derivedSkills, employee]);
+
+  const skillsCount = useMemo(() => {
+    if (!employee?.skills) return 0;
+    const combined = [
+      ...derivedSkillsWithCustom.primary,
+      ...derivedSkillsWithCustom.cloud,
+      ...derivedSkillsWithCustom.framework,
+    ];
+    const seen = new Set<string>();
+    combined.forEach((skill) =>
+      seen.add(`${skill.category}:${skill.name.toLowerCase()}`),
+    );
+    return seen.size;
+  }, [derivedSkillsWithCustom, employee]);
+
+  const derivedProjects = useMemo(() => {
+    const raw = employee?.projectExperience;
+    if (!raw || raw.length === 0) return [];
+
+    const toDate = (value?: Timestamp | Date | string) => {
+      if (!value) return null;
+      if (value instanceof Timestamp) return value.toDate();
+      if (value instanceof Date) return value;
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    };
+
+    const formatMonthYear = (date: Date) =>
+      date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+
+    const diffInMonths = (start: Date, end: Date) => {
+      let months =
+        (end.getFullYear() - start.getFullYear()) * 12 +
+        (end.getMonth() - start.getMonth());
+      if (end.getDate() >= start.getDate()) {
+        months += 1;
+      }
+      return Math.max(1, months);
+    };
+
+    const formatDuration = (project: {
+      duration?: string;
+      start?: Timestamp | Date | string;
+      end?: Timestamp | Date | string;
+      startDate?: Timestamp | Date | string;
+      endDate?: Timestamp | Date | string;
+    }) => {
+      const start = toDate(project.start) ?? toDate(project.startDate);
+      const end = toDate(project.end) ?? toDate(project.endDate);
+
+      if (start && end) {
+        const months = diffInMonths(start, end);
+        return `${months} month${months === 1 ? "" : "s"}`;
+      }
+      if (start) {
+        return `${formatMonthYear(start)} - Presente`;
+      }
+      return project.duration ?? "N/A";
+    };
+
+    const normalizeProject = (project: {
+      id?: string;
+      title?: string;
+      duration?: string;
+      start?: Timestamp | Date | string;
+      end?: Timestamp | Date | string;
+      startDate?: Timestamp | Date | string;
+      endDate?: Timestamp | Date | string;
+      industry?: string;
+      description?: string;
+      logoUrl?: string;
+      autoSynced?: boolean;
+    }): ProjectExperience => ({
+      id: project.id ?? `project-${Math.random().toString(36).slice(2, 9)}`,
+      title: project.title ?? "Project Experience",
+      duration: formatDuration(project),
+      industry: project.industry ?? "General",
+      description: project.description ?? "No project description provided.",
+      logoUrl: project.logoUrl?.trim() || "/vercel.svg",
+      autoSynced: project.autoSynced,
+    });
+
+    return raw.map((project) => normalizeProject(project ?? {}));
+  }, [employee]);
+
+  const profileName = employee?.fullName ?? employee?.name;
+  const profileRole = employee?.role;
+  const profileAvatar = employee?.profileImage ?? employee?.avatarUrl;
+  const profileAbout = employee?.bio ?? employee?.skills?.timeLine?.summary;
+  const reviewDraft = {
+    label: "Draft Entry",
+    date: "May 24, 2024",
+    title: "Technical Evidence: Real-time Distributed Cache Implementation",
+    summary:
+      "Analysis of repository documentation confirms Ana successfully implemented a robust Redis-based caching layer. The implementation resulted in a 45% latency reduction. Demonstrated advanced mastery in React Server Components for seamless state synchronization across distributed environments.",
+    potentialGainXp: 145,
+  };
 
   const handleStartAnalysis = () => {
     if (evidenceText.trim() || uploadedFile) {
@@ -101,7 +381,27 @@ export default function DeveloperPage() {
     }
   };
 
-  const handleApprove = () => {
+  const handleSendReviewFeedback = async (status?: string) => {
+    const message = feedback.trim();
+    if (!employeeId) return;
+
+    try {
+      await addDoc(collection(db, "reviewModal"), {
+        employeeId,
+        ...(message ? { feedback: message } : {}),
+        status: status ?? "sent",
+        draft: reviewDraft,
+        createdAt: serverTimestamp(),
+      });
+      setFeedback("");
+    } catch (error) {
+      console.error("Failed to save review feedback:", error);
+      alert("No se pudo guardar el feedback.");
+    }
+  };
+
+  const handleApprove = async () => {
+    await handleSendReviewFeedback("approved");
     setModalState("none");
     setEvidenceText("");
     setUploadedFile(null);
@@ -119,7 +419,7 @@ export default function DeveloperPage() {
     setModalState("reviewing");
   };
 
-  const handleAddSkill = (category?: "primary" | "cloud" | "framework") => {
+  const handleAddSkill = (category?: SkillTag["category"]) => {
     if (category) {
       setNewSkillCategory(category);
     }
@@ -128,6 +428,9 @@ export default function DeveloperPage() {
 
   const handleSelectSkill = (skill: SkillTag) => {
     setSelectedSkill(skill);
+    setNewSkillLevel(skill.level);
+    setNewSkillCategory(skill.category);
+    setNewSkillName(skill.name);
     handleAddSkill();
   };
 
@@ -136,6 +439,43 @@ export default function DeveloperPage() {
     setSelectedSkill(null);
     setNewSkillName("");
     setNewSkillLevel(1);
+  };
+
+  const handleSaveSkill = async () => {
+    const name = (selectedSkill?.name ?? newSkillName).trim();
+    if (!name || !employeeId) return;
+
+    const category = (selectedSkill?.category ?? newSkillCategory).trim();
+    if (!category) return;
+    const level = Math.min(5, Math.max(1, newSkillLevel));
+    const nextSkill: SkillTag = { name, level, category };
+
+    const existing = employee?.skills?.customSkills ?? [];
+    const matchIndex = existing.findIndex(
+      (skill) =>
+        skill.name.toLowerCase() === name.toLowerCase() &&
+        skill.category === category,
+    );
+
+    const updatedSkills =
+      matchIndex >= 0
+        ? existing.map((skill, index) =>
+            index === matchIndex ? { ...skill, ...nextSkill } : skill,
+          )
+        : [...existing, nextSkill];
+
+    try {
+      await updateDoc(doc(db, "employees", employeeId), {
+        "skills.customSkills": updatedSkills,
+      });
+      setModalState("skills");
+      setSelectedSkill(null);
+      setNewSkillName("");
+      setNewSkillLevel(1);
+    } catch (error) {
+      console.error("Failed to add skill:", error);
+      alert("No se pudo guardar el skill.");
+    }
   };
 
   return (
@@ -148,20 +488,31 @@ export default function DeveloperPage() {
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           {/* Sidebar */}
           <div className="lg:w-[420px] shrink-0 flex flex-col gap-8 sticky top-28">
-            <ProfileCard />
+            {employee ? (
+              <ProfileCard
+                key={employee.id}
+                name={profileName}
+                role={profileRole}
+                avatarUrl={profileAvatar}
+                about={profileAbout}
+              />
+            ) : null}
 
-            <SkillsPanel
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              primarySkills={primarySkills}
-              cloudSkills={cloudSkills}
-              frameworkSkills={frameworkSkills}
-              onAddSkill={() => handleAddSkill()}
-              onViewAll={() => setModalState("skills")}
-            />
+            {employee?.skills ? (
+              <SkillsPanel
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                primarySkills={derivedSkillsWithCustom.primary}
+                cloudSkills={derivedSkillsWithCustom.cloud}
+                frameworkSkills={derivedSkillsWithCustom.framework}
+                skillsCount={skillsCount}
+                onAddSkill={() => handleAddSkill()}
+                onViewAll={() => setModalState("skills")}
+              />
+            ) : null}
 
             <ProjectExperiencePanel
-              projectExperiences={projectExperiences}
+              projectExperiences={derivedProjects}
               onAddProject={() => setModalState("addProject")}
             />
           </div>
@@ -174,6 +525,7 @@ export default function DeveloperPage() {
               uploadedFile={uploadedFile}
               onFileUpload={handleFileUpload}
               onStartAnalysis={handleStartAnalysis}
+              employeeId={employeeId}
             />
           </div>
         </div>
@@ -194,8 +546,10 @@ export default function DeveloperPage() {
         isOpen={modalState === "reviewing"}
         feedback={feedback}
         setFeedback={setFeedback}
+        onSend={() => handleSendReviewFeedback()}
         onApprove={handleApprove}
         onDiscard={handleDiscard}
+        draft={reviewDraft}
       />
 
       <SkillsModal
@@ -203,9 +557,9 @@ export default function DeveloperPage() {
         onClose={() => setModalState("none")}
         onAddSkill={handleAddSkill}
         onSelectSkill={handleSelectSkill}
-        primarySkills={primarySkills}
-        cloudSkills={cloudSkills}
-        frameworkSkills={frameworkSkills}
+        primarySkills={derivedSkillsWithCustom.primary}
+        cloudSkills={derivedSkillsWithCustom.cloud}
+        frameworkSkills={derivedSkillsWithCustom.framework}
       />
 
       <AddSkillModal
@@ -218,18 +572,13 @@ export default function DeveloperPage() {
         setNewSkillLevel={setNewSkillLevel}
         newSkillCategory={newSkillCategory}
         setNewSkillCategory={setNewSkillCategory}
+        categories={skillCategories}
         onDelete={() => {
           // Delete logic
           setModalState("skills");
           setSelectedSkill(null);
         }}
-        onSave={() => {
-          // Save logic
-          setModalState("skills");
-          setSelectedSkill(null);
-          setNewSkillName("");
-          setNewSkillLevel(1);
-        }}
+        onSave={handleSaveSkill}
       />
 
       <AddProjectModal

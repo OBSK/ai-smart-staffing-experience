@@ -7,6 +7,7 @@ interface SkillsPanelProps {
   primarySkills: SkillTag[];
   cloudSkills: SkillTag[];
   frameworkSkills: SkillTag[];
+  skillsCount: number;
   onAddSkill: () => void;
   onViewAll: () => void;
 }
@@ -17,6 +18,7 @@ export function SkillsPanel({
   primarySkills,
   cloudSkills,
   frameworkSkills,
+  skillsCount,
   onAddSkill,
   onViewAll,
 }: SkillsPanelProps) {
@@ -34,7 +36,7 @@ export function SkillsPanel({
               Technical Proficiency
             </h2>
             <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-slate-400">
-              54 Skills Tracked
+              {skillsCount} Skills Tracked
             </p>
           </div>
         </div>
