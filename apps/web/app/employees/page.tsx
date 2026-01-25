@@ -54,6 +54,7 @@ type Employee = {
       name?: string;
       level?: number;
     },
+    programmingLanguages?: string[];
     projectExperience: {
       id?: string;
       title?: string;
@@ -353,22 +354,31 @@ export default function EmployeesPage() {
                 ? `${employee.yearsExperience} yrs exp`
                 : "Experience n/a";
 
+            const toList = (
+              value?: string[] | { name?: string },
+            ): string[] =>
+              Array.isArray(value)
+                ? value
+                : value?.name
+                  ? [value.name]
+                  : emptyList;
+
             const skills = [
               {
                 label: "Languages",
-                items: employee.skills?.programmingLanguages ?? emptyList,
+                items: toList(employee.skills?.programmingLanguages),
               },
               {
                 label: "Databases",
-                items: employee.skills?.databases ?? emptyList,
+                items: toList(employee.skills?.databases),
               },
               {
                 label: "Cloud",
-                items: employee.skills?.cloud ?? emptyList,
+                items: toList(employee.skills?.cloud),
               },
               {
                 label: "Tools",
-                items: employee.skills?.tools ?? emptyList,
+                items: toList(employee.skills?.tools),
               },
             ];
 

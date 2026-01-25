@@ -148,16 +148,20 @@ export default function DeveloperPage() {
           .map((docSnap) => {
             const data = docSnap.data() as CategoryDoc;
             const value = String(data.value ?? data.slug ?? docSnap.id);
-            const label = String(data.title);
+            const label = String(
+              data.label ?? data.name ?? data.title ?? value,
+            );
             const order =
-              typeof data.order === "number" ? data.order : Number.POSITIVE_INFINITY;
-            return { value, label, order };
+              typeof data.order === "number"
+                ? data.order
+                : Number.POSITIVE_INFINITY;
+            return { id: docSnap.id, value, label, order };
           })
           .sort((a, b) => {
             if (a.order !== b.order) return a.order - b.order;
             return a.label.localeCompare(b.label);
           })
-          .map(({ value, label }) => ({ value, label }));
+          .map(({ id, value, label }) => ({ id, value, label }));
 
         setSkillCategories(next.length ? next : defaultSkillCategories);
       },
@@ -172,11 +176,13 @@ export default function DeveloperPage() {
 
   useEffect(() => {
     if (!skillCategories.length) return;
-    setNewSkillCategory((current) =>
-      skillCategories.some((category) => category.value === current)
-        ? current
-        : skillCategories[0].value,
-    );
+    setNewSkillCategory((current) => {
+      if (skillCategories.some((category) => category.value === current)) {
+        return current;
+      }
+      const fallback = skillCategories[0]?.value;
+      return fallback ?? "primary";
+    });
   }, [skillCategories]);
 
   const derivedSkills = useMemo(() => {
