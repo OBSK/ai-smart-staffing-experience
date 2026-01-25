@@ -126,7 +126,9 @@ export default function DeveloperPage() {
         setEmployee(null);
         return;
       }
+
       setEmployee({ ...(snapshot.data() as EmployeeDoc) });
+
     });
 
     return () => unsubscribe();
