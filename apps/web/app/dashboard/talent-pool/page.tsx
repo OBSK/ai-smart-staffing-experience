@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Modal from "../../../components/Modal";
+
+import { Timestamp, collection, onSnapshot, query } from "firebase/firestore";
+import { db } from "../../../lib/firebase";
 
 type Candidate = {
   id: string;
@@ -15,73 +18,10 @@ type Candidate = {
   skills: string[];
 };
 
-const initialCandidates: Candidate[] = [
-  {
-    id: "alexander-wright",
-    name: "Alexander Wright",
-    role: "Principal Cloud Architect",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M",
-    status: "on-project",
-    matchScore: 98,
-    dateAdded: "Jan 12, 2024",
-    skills: ["AWS", "Terraform", "Kubernetes"],
-  },
-  {
-    id: "elena-rodriguez",
-    name: "Elena Rodriguez",
-    role: "Lead Systems Architect",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAneh6vvaWliYMsjTcAJ29pJKiA70x5I5CEyHqhFgKZUO1Ryfr8YOhuYefdLuglcvEnnYwGTarphdO-nYk4SP5U9h2mMYYpa8kA74z8Y_63bskwftAxGTC42vHZqA1DeGwMQV_KyAIwazdXB4HKque4akg7tUsZ3uqqis1dwngR76bUmqf4qlecCXV6t2f14y-iLvmlDCRp7sQnZFp_OihlrscHsUYDGByjXyQIaOS4UJPBNmtB__4eJd2VQR5lD5zlzRGms0QpP_s",
-    status: "pending",
-    matchScore: 94,
-    dateAdded: "Jan 10, 2024",
-    skills: ["Azure", "DevOps", "Python"],
-  },
-  {
-    id: "michael-kim",
-    name: "Michael Kim",
-    role: "Cybersecurity Lead",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuA9c8Tw1T_4OrIFa6z0P6JT3ken0f4RG2ykSCp1rWT1aM141vkzS-8PRXr1FPlI-9Psr4nJwNC1GzZN3vKICdyMJSrUvmMiDDg3Yl-E62Ab2e6hzJgHjtLaCGBFy0h2t4eCDC_BBwKrM1GIwI3EsDpzeKUUgJaz5PaGdtolqklJ9zX2QM9MuRmGQuHbAi6yfZ4zr4HeUJkE5lsSDBLu7VJvtD_OT8ZGqV9txyl17uqAhjrWqJr6v5GvWdgX0DTmOzFPpZg3-mAwysw",
-    status: "unassigned",
-    matchScore: 91,
-    dateAdded: "Jan 8, 2024",
-    skills: ["Security", "Compliance", "SIEM"],
-  },
-  {
-    id: "sarah-chen",
-    name: "Sarah Chen",
-    role: "Data Engineer",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCJqhtloPhQWM35agwvyxuRdwXB4EoVhGp_MXPS5VzTNAowASdZu4dyy0EFsrUnQn_tk9Ln7Q0_Ya-L6C5iEockqHJa4YZ368wQgrOlpH-uI4Qwr8E0mkMvan7N1RkWRa6klnjGPipOCYMN4T4CRmmZv3v9JgmSE4i28oblNCNl-xcBZveGmwvfp2FgzszJKue-9dOOHMBo2Z330TD3dG5aZVXPVlPEckJOeDug_y4x56nWiDASB53trApJjtIdCrVvaWETg-H2-Sk",
-    status: "unassigned",
-    matchScore: 86,
-    dateAdded: "Jan 5, 2024",
-    skills: ["Spark", "Python", "SQL"],
-  },
-  {
-    id: "james-wilson",
-    name: "James Wilson",
-    role: "DevOps Lead",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCCog1Ey54uvU5U9FXbUIMjNRg2sb5NL2LKQismLTkrTy1ciRNwr5O07AOLL-rWHtPPWvVh1a3mvMp53SfGySMCJ5cz1lLeu3H54qAZADP1_uThT9K3f2-D36TBvQGXR57qfAHTSTy-R8SAp30YqMuPSBvTzsXQyEKpUQJg1wUCz53djspkYwUGoFslUBr_J5d4Gvg_z07LMoUCt1KT5QVotw-Pregt9RrkMgdPGujAGomFfQnCsNz2ueZUhhRkiHvYV1JaSiskhps",
-    status: "on-project",
-    matchScore: 97,
-    dateAdded: "Dec 28, 2023",
-    skills: ["CI/CD", "Docker", "GitOps"],
-  },
-  {
-    id: "ana-martinez",
-    name: "Ana Martinez",
-    role: "Full Stack Developer",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuA9c8Tw1T_4OrIFa6z0P6JT3ken0f4RG2ykSCp1rWT1aM141vkzS-8PRXr1FPlI-9Psr4nJwNC1GzZN3vKICdyMJSrUvmMiDDg3Yl-E62Ab2e6hzJgHjtLaCGBFy0h2t4eCDC_BBwKrM1GIwI3EsDpzeKUUgJaz5PaGdtolqklJ9zX2QM9MuRmGQuHbAi6yfZ4zr4HeUJkE5lsSDBLu7VJvtD_OT8ZGqV9txyl17uqAhjrWqJr6v5GvWdgX0DTmOzFPpZg3-mAwysw",
-    status: "pending",
-    matchScore: 89,
-    dateAdded: "Dec 20, 2023",
-    skills: ["React", "Node.js", "TypeScript"],
-  },
-];
-
 type FilterStatus = "all" | "pending" | "unassigned" | "on-project" | "top-match";
 
 export default function TalentPoolPage() {
-  const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [newCandidate, setNewCandidate] = useState({
@@ -98,6 +38,90 @@ export default function TalentPoolPage() {
   const [activeFilter, setActiveFilter] = useState<FilterStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCandidates, setSelectedCandidates] = useState<string[]>([]);
+
+  useEffect(() => {
+    const formatDate = (value?: Timestamp | Date | string) => {
+      if (!value) return "N/A";
+      if (value instanceof Timestamp) {
+        return value
+          .toDate()
+          .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+      const date = value instanceof Date ? value : new Date(value);
+      if (Number.isNaN(date.getTime())) return "N/A";
+      return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    };
+
+    const collectSkills = (skills?: {
+      primaryStack?: { name?: string };
+      databases?: { name?: string };
+      cloud?: { name?: string };
+      tools?: { name?: string };
+      frameworks?: { name?: string };
+      programmingLanguages?: string[];
+    }) => {
+      const collected = [
+        skills?.primaryStack?.name,
+        skills?.databases?.name,
+        skills?.cloud?.name,
+        skills?.tools?.name,
+        skills?.frameworks?.name,
+        ...(skills?.programmingLanguages ?? []),
+      ].filter(Boolean) as string[];
+
+      return Array.from(new Set(collected));
+    };
+
+    const randomMatchScore = () => 90 + Math.floor(Math.random() * 11);
+
+    const q = query(collection(db, "employees"));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const mapped = snapshot.docs.map((docSnap) => {
+        const data = docSnap.data() as {
+          fullName?: string;
+          name?: string;
+          role?: string;
+          profileImage?: string;
+          avatarUrl?: string;
+          assignment?: { assigned?: string; clientId?: string };
+          availability?: string;
+          updatedAt?: Timestamp | Date | string;
+          lastActive?: Timestamp | Date | string;
+          skills?: {
+            primaryStack?: { name?: string };
+            databases?: { name?: string };
+            cloud?: { name?: string };
+            tools?: { name?: string };
+            frameworks?: { name?: string };
+            programmingLanguages?: string[];
+          };
+        };
+
+        const assignmentStatus = data.assignment?.assigned;
+        const status: Candidate["status"] =
+          assignmentStatus === "on-project"
+            ? "on-project"
+            : assignmentStatus === "pending"
+            ? "pending"
+            : "unassigned";
+
+        return {
+          id: docSnap.id,
+          name: data.fullName ?? data.name ?? "Unnamed Candidate",
+          role: data.role ?? "Unknown Role",
+          image: data.profileImage ?? data.avatarUrl ?? "https://via.placeholder.com/150",
+          status,
+          matchScore: randomMatchScore(),
+          dateAdded: formatDate(data.updatedAt ?? data.lastActive),
+          skills: collectSkills(data.skills),
+        } satisfies Candidate;
+      });
+
+      setCandidates(mapped);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
