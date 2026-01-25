@@ -1,5 +1,5 @@
 import Modal from "../../../../components/Modal";
-import { SkillTag } from "../../_types";
+import { SkillCategoryOption, SkillTag } from "../../_types";
 
 interface AddSkillModalProps {
   isOpen: boolean;
@@ -9,8 +9,9 @@ interface AddSkillModalProps {
   setNewSkillName: (value: string) => void;
   newSkillLevel: number;
   setNewSkillLevel: (value: number) => void;
-  newSkillCategory: "primary" | "cloud" | "framework";
-  setNewSkillCategory: (value: "primary" | "cloud" | "framework") => void;
+  newSkillCategory: SkillTag["category"];
+  setNewSkillCategory: (value: SkillTag["category"]) => void;
+  categories: SkillCategoryOption[];
   onDelete: () => void;
   onSave: () => void;
 }
@@ -25,6 +26,7 @@ export function AddSkillModal({
   setNewSkillLevel,
   newSkillCategory,
   setNewSkillCategory,
+  categories,
   onDelete,
   onSave,
 }: AddSkillModalProps) {
@@ -74,13 +76,22 @@ export function AddSkillModal({
               value={selectedSkill ? selectedSkill.category : newSkillCategory}
               onChange={(e) =>
                 setNewSkillCategory(
-                  e.target.value as "primary" | "cloud" | "framework"
+                  e.target.value
                 )
               }
             >
-              <option value="primary">Primary Stack</option>
-              <option value="cloud">Cloud & DevOps</option>
-              <option value="framework">Frameworks</option>
+              {categories.length ? (
+                categories.map((category) => (
+                  <option
+                    key={category.value}
+                    value={category.value}
+                  >
+                    {category.label}
+                  </option>
+                ))
+              ) : (
+                <option value="">Sin categorías disponibles</option>
+              )}
             </select>
           </div>
 
