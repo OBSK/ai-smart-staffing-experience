@@ -1,81 +1,230 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+  type Firestore,
+} from "firebase/firestore";
 import ScheduleInterviewModal from "../components/ScheduleInterviewModal";
+import { db } from "../../../lib/firebase";
 
-export default function MatchingPage() {
+const defaultSkills: string[] = [];
+
+type MatchingPageProps = {
+  skills?: string[];
+  level?: string;
+  minYearsExperience?: number;
+  contextTitle?: string;
+};
+
+type Employee = {
+  id: string;
+  employeeId?: string;
+  fullName?: string;
+  name?: string;
+  role?: string;
+  profileImage?: string;
+  avatarUrl?: string;
+  country?: string;
+  location?: {
+    region?: string;
+    city?: string;
+  };
+  yearsExperience?: number;
+  availability?: string;
+  assignment?: {
+    assigned?: boolean;
+    client?: string | null;
+  };
+  skillNames?: string[];
+  skills?: {
+    programmingLanguages?: string[];
+  };
+};
+
+type Candidate = {
+  id: string;
+  name: string;
+  role: string;
+  location: string;
+  experience: string;
+  languages: string;
+  matchScore: number;
+  badge: "Premium" | "Rising Star";
+  availability: "Immediate" | "2 Weeks";
+  image: string;
+  verified: boolean;
+  rationale: string;
+  strengths: string[];
+  projects: { title: string; role: string }[];
+};
+
+type QueryFilters = {
+  skills: string[];
+  level: string;
+  minYearsExperience: number;
+};
+
+async function fetchEmployeesBySkillsAndExperience(
+  firestore: Firestore,
+  { skills, level, minYearsExperience }: QueryFilters,
+) {
+  const employeesRef = collection(firestore, "employees");
+  const constraints = [
+    where("level", "==", level),
+    where("yearsExperience", ">=", minYearsExperience),
+  ];
+
+  if (skills.length > 0) {
+    constraints.push(
+      where("skillNames", "array-contains-any", skills),
+    );
+  }
+
+  console.log(constraints, ">>Constraints");
+
+  const employeesQuery = query(employeesRef, ...constraints);
+  console.log(employeesQuery, ">>Employees");
+  const querySnapshot = await getDocs(employeesQuery);
+  const employees: Employee[] = [];
+
+  querySnapshot.forEach((docSnap) => {
+    const data = docSnap.data() as Omit<Employee, "id">;
+    employees.push({ ...data, id: docSnap.id });
+  });
+
+  return employees;
+}
+
+export default function MatchingPage({
+  skills = defaultSkills,
+  level = "Senior",
+  minYearsExperience = 5,
+  contextTitle = "Matching Context",
+}: MatchingPageProps) {
+  const searchParams = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeCandidateId, setActiveCandidateId] = useState<string | null>(
-    null
+    null,
+  );
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const skillsFromQuery = searchParams.get("skills");
+  const levelFromQuery = searchParams.get("level");
+  const minYearsFromQuery = searchParams.get("minYearsExperience");
+  const contextTitleFromQuery = searchParams.get("contextTitle");
+  const resolvedSkills = useMemo(() => {
+    if (!skillsFromQuery) return skills;
+    return skillsFromQuery
+      .split(",")
+      .map((skill) => skill.trim())
+      .filter(Boolean);
+  }, [skillsFromQuery, skills]);
+  const resolvedLevel = useMemo(
+    () => levelFromQuery ?? level,
+    [levelFromQuery, level],
+  );
+  const resolvedMinYearsExperience = useMemo(() => {
+    const parsedMinYears = Number(minYearsFromQuery);
+    return Number.isFinite(parsedMinYears) ? parsedMinYears : minYearsExperience;
+  }, [minYearsFromQuery, minYearsExperience]);
+  const resolvedContextTitle = useMemo(
+    () => contextTitleFromQuery ?? contextTitle,
+    [contextTitleFromQuery, contextTitle],
   );
 
-  type Candidate = {
-    id: string;
-    name: string;
-    role: string;
-    location: string;
-    experience: string;
-    languages: string;
-    matchScore: number;
-    badge: "Premium" | "Rising Star";
-    availability: "Immediate" | "2 Weeks";
-    image: string;
-    verified: boolean;
-    rationale: string;
-    strengths: string[];
-    projects: { title: string; role: string }[];
-  };
+  useEffect(() => {
+    const runSearch = async () => {
+      setIsLoading(true);
+      setErrorMessage(null);
+      try {
+        const employees = await fetchEmployeesBySkillsAndExperience(db, {
+          skills: resolvedSkills,
+          level: resolvedLevel,
+          minYearsExperience: resolvedMinYearsExperience,
+        });
 
-  const candidates: Candidate[] = [
-    {
-      id: "alexander-wright",
-      name: "Alexander Wright",
-      role: "Principal Cloud Architect",
-      location: "New York",
-      experience: "14+",
-      languages: "EN, DE",
-      matchScore: 98,
-      badge: "Premium",
-      availability: "Immediate",
-      image:
-        "https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M",
-      verified: true,
-      rationale:
-        "Alexander is an elite-tier candidate. His profile reveals a convergence of high-throughput Kafka engineering and complex regulatory compliance frameworks.",
-      strengths: [
-        "Architected Kafka clusters for Fortune 50 fintechs (1B+ events/day).",
-        "Deep expertise in PCI-DSS v4.0 and SOC2 Type II audits.",
-      ],
-      projects: [
-        { title: "Global Payments Engine", role: "Infrastructure Lead" },
-        { title: "Zero-Trust Migration", role: "Principal Architect" },
-      ],
-    },
-    {
-      id: "elena-rodriguez",
-      name: "Elena Rodriguez",
-      role: "Lead Systems Architect",
-      location: "Berlin",
-      experience: "11+",
-      languages: "EN, ES, DE",
-      matchScore: 92,
-      badge: "Rising Star",
-      availability: "2 Weeks",
-      image:
-        "https://lh3.googleusercontent.com/aida-public/AB6AXuAneh6vvaWliYMsjTcAJ29pJKiA70x5I5CEyHqhFgKZUO1Ryfr8YOhuYefdLuglcvEnnYwGTarphdO-nYk4SP5U9h2mMYYpa8kA74z8Y_63bskwftAxGTC42vHZqA1DeGwMQV_KyAIwazdXB4HKque4akg7tUsZ3uqqis1dwngR76bUmqf4qlecCXV6t2f14y-iLvmlDCRp7sQnZFp_OihlrscHsUYDGByjXyQIaOS4UJPBNmtB__4eJd2VQR5lD5zlzRGms0QpP_s",
-      verified: false,
-      rationale:
-        "Elena is a Cloud-Native strategist of the highest order. Her foundational systems thinking is world-class for modernizing legacy banking stacks.",
-      strengths: [
-        "Expert in AWS Landing Zone design and multi-account governance.",
-      ],
-      projects: [
-        { title: "Cloud Migration Project", role: "Lead Architect" },
-        { title: "Multi-Account Setup", role: "Cloud Architect" },
-      ],
-    },
-  ];
+        const normalizedSkills = resolvedSkills.map((skill) =>
+          skill.toLowerCase(),
+        );
+        const mappedCandidates = employees.map((employee) => {
+          const employeeName = employee.fullName ?? employee.name ?? "Unnamed";
+          const employeeRole = employee.role ?? "Role pending";
+          const location = [
+            employee.location?.city,
+            employee.location?.region,
+            employee.country,
+          ]
+            .filter(Boolean)
+            .join(", ");
+          const experienceValue = employee.yearsExperience ?? 0;
+          const experienceLabel = experienceValue
+            ? `${experienceValue}+`
+            : "N/A";
+          const languages = employee.skills?.programmingLanguages?.length
+            ? employee.skills.programmingLanguages.join(", ")
+            : "N/A";
+
+          const customSkillNames =
+            employee.skillNames?.map((skill) => skill.toLowerCase()) ?? [];
+          const matchedSkills = normalizedSkills.filter((skill) =>
+            customSkillNames.includes(skill),
+          );
+          const matchScore = Math.min(
+            100,
+            60 + experienceValue * 4 + matchedSkills.length * 6,
+          );
+          const badge = matchScore >= 90 ? "Premium" : "Rising Star";
+          const availability = employee.assignment?.assigned
+            ? "2 Weeks"
+            : "Immediate";
+          const strengths = matchedSkills.length
+            ? matchedSkills.map((skill) => `Experience with ${skill}`)
+            : ["Profile aligned with current filters."];
+
+          return {
+            id: employee.employeeId ?? employee.id,
+            name: employeeName,
+            role: employeeRole,
+            location: location || "Location n/a",
+            experience: experienceLabel,
+            languages,
+            matchScore,
+            badge,
+            availability,
+            image:
+              employee.profileImage ??
+              employee.avatarUrl ??
+              "/vercel.svg",
+            verified: false,
+            rationale: matchedSkills.length
+              ? `Matches requested skills: ${matchedSkills.join(", ")}.`
+              : "Matches experience and level requirements.",
+            strengths,
+            projects: [],
+          } as Candidate;
+        });
+
+        setCandidates(mappedCandidates);
+      } catch (error) {
+        console.error("Failed to load employees:", error);
+        setCandidates([]);
+        setErrorMessage(
+          "No se pudieron cargar los empleados. Revisa los filtros o los índices de Firestore.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    runSearch();
+  }, [resolvedSkills, resolvedLevel, resolvedMinYearsExperience]);
 
   const badgeClassMap = useMemo<Record<Candidate["badge"], string>>(
     () => ({
@@ -110,10 +259,10 @@ export default function MatchingPage() {
     []
   );
 
-  const defaultCandidate = candidates[0]!;
   const activeCandidate =
-    candidates.find((candidate) => candidate.id === activeCandidateId) ||
-    defaultCandidate;
+    candidates.find((candidate) => candidate.id === activeCandidateId) ??
+    candidates[0] ??
+    null;
 
   const openModal = (candidateId: string) => {
     setActiveCandidateId(candidateId);
@@ -130,24 +279,29 @@ export default function MatchingPage() {
                   Context:
                 </span>
                 <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                  Banking Infrastructure Overhaul
+                  {resolvedContextTitle}
                 </span>
               </div>
               <div className="h-4 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
               <div className="flex flex-wrap gap-2">
-                <div className="px-3 py-1 bg-blue-50/80 dark:bg-blue-900/20 border border-blue-100/50 dark:border-blue-800/30 rounded-lg flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[var(--ntt-blue)] dark:text-blue-300 uppercase">
-                    Java Spring Boot
-                  </span>
-                </div>
-                <div className="px-3 py-1 bg-blue-50/80 dark:bg-blue-900/20 border border-blue-100/50 dark:border-blue-800/30 rounded-lg flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[var(--ntt-blue)] dark:text-blue-300 uppercase">
-                    Kafka Architecture
-                  </span>
-                </div>
+                {resolvedSkills.map((skill) => (
+                  <div
+                    key={skill}
+                    className="px-3 py-1 bg-blue-50/80 dark:bg-blue-900/20 border border-blue-100/50 dark:border-blue-800/30 rounded-lg flex items-center gap-2"
+                  >
+                    <span className="text-[10px] font-bold text-[var(--ntt-blue)] dark:text-blue-300 uppercase">
+                      {skill}
+                    </span>
+                  </div>
+                ))}
                 <div className="px-3 py-1 bg-indigo-50/80 dark:bg-indigo-900/20 border border-indigo-100/50 dark:border-indigo-800/30 rounded-lg flex items-center gap-2">
                   <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 uppercase">
-                    PCI-DSS
+                    Level: {resolvedLevel}
+                  </span>
+                </div>
+                <div className="px-3 py-1 bg-emerald-50/80 dark:bg-emerald-900/20 border border-emerald-100/50 dark:border-emerald-800/30 rounded-lg flex items-center gap-2">
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300 uppercase">
+                    Min XP: {resolvedMinYearsExperience} yrs
                   </span>
                 </div>
                 <button className="px-3 py-1 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800 transition-colors">
@@ -189,6 +343,19 @@ export default function MatchingPage() {
 
           <div className="w-full pb-64">
             <div className="max-w-[1440px] mx-auto px-8 space-y-12">
+              {isLoading ? (
+                <div className="text-sm text-slate-400">
+                  Loading matching employees...
+                </div>
+              ) : null}
+              {errorMessage ? (
+                <div className="text-sm text-rose-500">{errorMessage}</div>
+              ) : null}
+              {!isLoading && !errorMessage && candidates.length === 0 ? (
+                <div className="text-sm text-slate-400">
+                  No matching employees found.
+                </div>
+              ) : null}
               {candidates.map((candidate) => (
                 <div
                   key={candidate.id}
@@ -426,13 +593,15 @@ export default function MatchingPage() {
             );
           }
         `}</style>
-        <ScheduleInterviewModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          candidateName={activeCandidate.name}
-          candidateRole={activeCandidate.role}
-          candidateImage={activeCandidate.image}
-        />
+        {activeCandidate ? (
+          <ScheduleInterviewModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            candidateName={activeCandidate.name}
+            candidateRole={activeCandidate.role}
+            candidateImage={activeCandidate.image}
+          />
+        ) : null}
         <div className="fixed top-0 right-0 h-full w-4 bg-gradient-to-l from-blue-500/5 to-transparent pointer-events-none"></div>
         <div className="fixed top-0 left-0 h-full w-4 bg-gradient-to-r from-blue-500/5 to-transparent pointer-events-none"></div>
       </div>
