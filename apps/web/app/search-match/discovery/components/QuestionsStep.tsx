@@ -13,7 +13,15 @@ interface Question {
 
 interface QuestionsStepProps {
   extractedTags: string[];
-  onSubmitAnswers: (answers: Record<string, string>) => void;
+  onSubmitAnswers: (payload: {
+    answers: Record<string, string>;
+    matchingProps: {
+      skills: string[];
+      level: string;
+      minYearsExperience: number;
+      contextTitle: string;
+    };
+  }) => void;
 }
 
 const defaultQuestions: Question[] = [
@@ -46,6 +54,12 @@ export default function QuestionsStep({
 }: QuestionsStepProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
+  const matchingDefaults = {
+    skills: ["Java Spring Boot", "Kafka Architecture", "PCI-DSS"],
+    level: "Senior",
+    minYearsExperience: 5,
+    contextTitle: "Banking Infrastructure Overhaul",
+  };
 
   const handleOptionSelect = (questionId: string, option: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: option }));
@@ -60,7 +74,7 @@ export default function QuestionsStep({
   };
 
   const handleSubmit = () => {
-    onSubmitAnswers(answers);
+    onSubmitAnswers({ answers, matchingProps: matchingDefaults });
   };
 
   const allAnswered = defaultQuestions.every((q) => answers[q.id]);

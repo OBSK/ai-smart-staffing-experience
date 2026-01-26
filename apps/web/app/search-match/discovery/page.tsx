@@ -92,7 +92,16 @@ export default function DiscoveryPage() {
   }, [requirement]);
 
   const handleSubmitAnswers = useCallback(
-    (answers: Record<string, string>) => {
+    (payload: {
+      answers: Record<string, string>;
+      matchingProps: {
+        skills: string[];
+        level: string;
+        minYearsExperience: number;
+        contextTitle: string;
+      };
+    }) => {
+      const { answers, matchingProps } = payload;
       // Show synthesizing step first
       setStep("synthesizing");
 
@@ -106,7 +115,22 @@ export default function DiscoveryPage() {
 
         // Navigate to results after matching animation
         setTimeout(() => {
-          router.push("/search-match/matching");
+          const params = new URLSearchParams();
+          if (matchingProps.skills.length) {
+            params.set("skills", matchingProps.skills.join(","));
+          }
+          params.set("level", matchingProps.level);
+          params.set(
+            "minYearsExperience",
+            String(matchingProps.minYearsExperience),
+          );
+          params.set("contextTitle", matchingProps.contextTitle);
+          const queryString = params.toString();
+          router.push(
+            queryString
+              ? `/search-match/matching?${queryString}`
+              : "/search-match/matching",
+          );
         }, 4500);
       }, 2500);
     },
