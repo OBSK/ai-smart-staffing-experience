@@ -12,9 +12,11 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../../lib/firebase";
+import employeesData from "./employees.json";
 import styles from "./page.module.css";
 
 type Employee = {
+  id?: string;
   employeeId?: string;
   company?: string;
   fullName?: string;
@@ -88,7 +90,7 @@ type Employee = {
     files?: string[];
     sourceUrl?: string;
   },
-  feedback: {
+  feedbacks: {
     id: string;
     projectId?: string;
     reviewerId?: string;
@@ -111,103 +113,115 @@ type Employee = {
 type EmployeeDoc = Employee & { id: string };
 
 const emptyList: string[] = [];
-const seedEmployees: Employee[] = [
-  {
-    company: "NTT Data",
-    fullName: "Lucia Torres",
-    email: "lucia.torres@example.com",
-    profileImage: "/vercel.svg",
-    country: "Chile",
-    location: {
-      region: "RM",
-      city: "Santiago",
-    },
-    role: "Frontend Engineer",
-    level: "Senior",
-    businessUnit: "Digital Experience",
-    yearsExperience: 8,
-    assignment: {
-      assigned: false,
-      client: null,
-    },
-    skills: {
-      primaryStack: {
-        name: "React",
-        level: 5,
-      },
-      databases: {
-        name: "PostgreSQL",
-        level: 4,
-      },
-      cloud: {
-        name: "GCP",
-        level: 4,
-      },
-      tools: {
-        name: "Figma",
-        level: 3,
-      },
-      frameworks: {
-        name: "Next.js",
-        level: 5,
-      },
-      projectExperience: {
-        title: "Retail Ops Dashboard",
-        duration: "10 months",
-        industry: "Retail",
-        description: "Rebuilt inventory staffing workflows and analytics.",
-        logoUrl: "/vercel.svg",
-        autoSynced: false,
-      },
-      files: {},
-      timeLine: {
-        title: "Checkout performance overhaul",
-        summary: "Reduced TTI by 35% and improved conversion.",
-        xpGained: 120,
-      },
-      insights: {
-        skillUpdates: [
-          {
-            skillId: "react",
-            name: "React",
-            oldLevel: 4,
-            newLevel: 5,
-            isNew: false,
-          },
-          {
-            skillId: "nextjs",
-            name: "Next.js",
-            oldLevel: 3,
-            newLevel: 4,
-            isNew: false,
-          },
-        ],
-        confidenceScore: 88,
-        tags: ["Performance", "Frontend"],
-      },
-      evidenceRef: {
-        evidenceId: "evidence-001",
-        rawText: "Led refactor of checkout flows and bundle split.",
-        files: ["gs://sample-docs/perf-report.pdf"],
-        sourceUrl: "https://jira.example.com/browse/WEB-221",
-      },
-      feedback: {
-        id: "feedback-001",
-        reviewerId: "mgr-001",
-        reviewerName: "Carlos Diaz",
-        reviewerRole: "Engineering Manager",
-        rating: 5,
-        content: "Great ownership and delivery quality.",
-        createdAt: Timestamp.fromDate(new Date("2024-05-20T00:00:00Z")),
-        skillsEndorsed: ["react", "nextjs", "performance"],
-      },
-    },
-    availability: "available",
-    remote: true,
-    lastActive: Timestamp.fromDate(new Date("2024-06-04T10:15:00Z")),
-    updatedAt: Timestamp.fromDate(new Date("2024-06-10T09:00:00Z")),
-  },
+
+type SeedProject = {
+  idProject?: string;
+  title?: string;
+  description?: string;
+  logoUrl?: string;
+};
+
+type SeedEmployee = {
+  id?: string;
+  employeeId?: string;
+  projectExperience?: SeedProject[];
+  assignment?: {
+    assigned?: string;
+    clientId?: string;
+  };
+  skillNames?: string[];
+  role?: string;
+  skills?: Employee["skills"];
+  remote?: boolean;
+  location?: {
+    city?: string;
+    region?: string;
+  };
+  yearsExperience?: number;
+  updatedAt?: {
+    seconds: number;
+    nanoseconds: number;
+  };
+  profileImage?: string;
+  lastActive?: {
+    seconds: number;
+    nanoseconds: number;
+  };
+  email?: string;
+  fullName?: string;
+  businessUnit?: string;
+  country?: string;
+  dateAdded?: {
+    seconds: number;
+    nanoseconds: number;
+  };
+  availability?: string;
+  level?: string;
+  company?: string;
+};
+
+const seedEmployees = employeesData as SeedEmployee[];
+const feedbackContents = [
+  "Great ownership and delivery quality.",
+  "Strong communication and proactive updates.",
+  "Delivered ahead of schedule with excellent quality.",
+  "Consistently reliable and collaborative.",
+  "Handled complex tasks with clarity and speed.",
 ];
+const reviewerNames = [
+  "Jorge Arturo Huima Ruiz",
+  "Camila Ortega",
+  "Sofia Morales",
+  "Carlos Diaz",
+  "Andrea Rojas",
+  "Luis Navarro",
+];
+const reviewerRoles = ["Lider Técnico", "Engineering Manager", "Product Owner", "Tech Lead"];
+const skillsEndorsedPool = [
+  "Java",
+  "Scrum",
+  "Trabajo en equipo",
+  "High performance",
+  "React",
+  "Node.js",
+  "AWS",
+  "Comunicación",
+];
+const projectTitles = [
+  "[SDATOOL-51800] Stand In GloMo PE",
+  "[SDATOOL-56111] Retail Ops Dashboard",
+  "[SDATOOL-48210] Payments Modernization",
+  "[SDATOOL-39220] Customer 360 Platform",
+];
+const projectDescriptions = [
+  "Rebuilt inventory staffing workflows and analytics.",
+  "Modernized core services for higher throughput.",
+  "Enabled realtime insights for staffing demand.",
+  "Migrated legacy workloads to cloud-native services.",
+];
+const projectLogos = [
+  "/vercel.svg",
+  "https://brandemia.org/contenido/subidas/2019/04/logo-bbva-960x640.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/5/5e/Logo_Banco_Santander.svg",
+];
+const clientNames = ["BBVA", "Santander", "BCP", "Scotiabank"];
+
+const randomItem = <T,>(items: T[]) =>
+  items[Math.floor(Math.random() * items.length)];
+const randomInt = (min: number, max: number) =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
+const randomId = (len = 20) => {
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let out = "";
+  for (let i = 0; i < len; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+};
+const randomSubset = <T,>(items: T[], size: number) => {
+  const shuffled = [...items].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, size);
+};
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<EmployeeDoc[]>([]);
@@ -215,53 +229,74 @@ export default function EmployeesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!loading) {
+      console.log("Employees:", employees);
+    }
+  }, [employees, loading]);
+
+  useEffect(() => {
     const ensureSeedEmployees = async () => {
       try {
         const seedCheck = await getDocs(
           query(collection(db, "employees"), limit(1)),
         );
-        if (!seedCheck.empty) return;
+        if (seedCheck.empty) {
+          console.log("Employees collection empty: seeding base dataset.");
+        } else {
+          console.log("Employees collection has data: appending seed dataset.");
+        }
 
         const batch = writeBatch(db);
-        seedEmployees.forEach((employee, index) => {
-          const employeeRef = doc(collection(db, "employees"));
-          const rawProjectExperience = employee.skills?.projectExperience;
-          const projectRef = rawProjectExperience
-            ? doc(collection(db, "projects"))
-            : null;
-          const projectExperience =
-            rawProjectExperience && projectRef
-              ? {
-                  ...rawProjectExperience,
-                  id: projectRef.id,
-                }
-              : rawProjectExperience;
-          const skills = employee.skills
-            ? {
-                ...employee.skills,
-                projectExperience,
-                feedback: employee.skills.feedback
-                  ? projectRef
-                    ? {
-                        ...employee.skills.feedback,
-                        projectId: projectRef.id,
-                      }
-                    : employee.skills.feedback
-                  : employee.skills.feedback,
-              }
-            : employee.skills;
-
-          if (projectExperience && projectRef) {
-            batch.set(projectRef, {
-              ...projectExperience,
-              id: projectRef.id,
-            });
-          }
+        seedEmployees.forEach((employee) => {
+          const employeeId = employee.employeeId ?? employee.id;
+          const employeeRef = employeeId
+            ? doc(collection(db, "employees"), employeeId)
+            : doc(collection(db, "employees"));
+          const resolvedEmployeeId = employeeId ?? employeeRef.id;
+          console.log("Creating employee:", resolvedEmployeeId);
+          const desiredProjectCount = Math.random() < 0.5 ? 1 : 2;
+          const baseProjects =
+            employee.projectExperience && employee.projectExperience.length > 0
+              ? employee.projectExperience
+              : [{}];
+          const projectSeeds = Array.from({ length: desiredProjectCount }, (_, idx) => {
+            const base = baseProjects[idx % baseProjects.length] ?? {};
+            return base;
+          });
 
           batch.set(employeeRef, {
             ...employee,
-            employeeId: employeeRef.id,
-            skills,
+            employeeId: resolvedEmployeeId,
+          });
+
+          const projectIds: string[] = [];
+          projectSeeds.forEach((project) => {
+            const projectId = project.idProject ?? randomId();
+            projectIds.push(projectId);
+            const projectRef = doc(collection(db, "projects"), projectId);
+            batch.set(projectRef, {
+              client: employee.assignment?.clientId ?? randomId(),
+              clientName: randomItem(clientNames),
+              description: project.description ?? randomItem(projectDescriptions),
+              id: projectId,
+              logoUrl: project.logoUrl ?? randomItem(projectLogos),
+              title: project.title ?? randomItem(projectTitles),
+            });
+          });
+
+          const feedbackRef = doc(collection(db, "feedbacks"));
+          batch.set(feedbackRef, {
+            content: randomItem(feedbackContents),
+            createdAt: Timestamp.fromDate(
+              new Date(Date.now() - randomInt(1, 30) * 24 * 60 * 60 * 1000),
+            ),
+            employeeId: resolvedEmployeeId,
+            projectId: projectIds[0] ?? randomId(),
+            rating: randomInt(3, 5),
+            reviewerId: "",
+            reviewerName: randomItem(reviewerNames),
+            reviewerRole: randomItem(reviewerRoles),
+            skillsEndorsed: randomSubset(skillsEndorsedPool, randomInt(3, 4)),
           });
         });
         await batch.commit();

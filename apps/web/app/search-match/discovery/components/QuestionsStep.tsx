@@ -55,7 +55,7 @@ export default function QuestionsStep({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const matchingDefaults = {
-    skills: ["Java Spring Boot", "Kafka Architecture", "PCI-DSS"],
+    skills: ["nextjs", "expressjs", "google_cloud"],
     level: "Senior",
     minYearsExperience: 5,
     contextTitle: "Banking Infrastructure Overhaul",

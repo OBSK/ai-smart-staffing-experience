@@ -1,11 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  addDoc,
+  collection,
+  doc,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
 import Modal from "../../../components/Modal";
+import { db } from "../../../lib/firebase";
 
 interface ScheduleInterviewModalProps {
   isOpen: boolean;
   onClose: () => void;
+  candidateId: string;
   candidateName: string;
   candidateRole: string;
   candidateImage: string;
@@ -14,6 +23,7 @@ interface ScheduleInterviewModalProps {
 export default function ScheduleInterviewModal({
   isOpen,
   onClose,
+  candidateId,
   candidateName,
   candidateRole,
   candidateImage,
@@ -23,6 +33,166 @@ export default function ScheduleInterviewModal({
   const [selectedTime, setSelectedTime] = useState<string | null>(
     "11:15 AM — 12:00 PM"
   );
+  const [documents, setDocuments] = useState<
+    { id: string; file: File }[]
+  >([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    null,
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+  const [successPayload, setSuccessPayload] = useState<{
+    meetingDate: string;
+    meetingTime: string;
+    meetingLink: string;
+  } | null>(null);
+  const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+  const createDocumentId = () => {
+    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+      return crypto.randomUUID();
+    }
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  };
+
+  const addDocuments = (files: FileList | File[]) => {
+    const nextFiles = Array.from(files);
+    const oversized = nextFiles.find(
+      (file) => file.size > MAX_FILE_SIZE,
+    );
+    if (oversized) {
+      setErrorMessage(
+        `El archivo "${oversized.name}" supera el límite de 10MB.`,
+      );
+      return;
+    }
+    setErrorMessage(null);
+    setDocuments((prev) => [
+      ...prev,
+      ...nextFiles.map((file) => ({
+        id: createDocumentId(),
+        file,
+      })),
+    ]);
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files?.length) return;
+    addDocuments(event.target.files);
+    event.target.value = "";
+  };
+
+  const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault();
+    if (!event.dataTransfer.files?.length) return;
+    addDocuments(event.dataTransfer.files);
+  };
+
+  const handleRemoveDocument = (id: string) => {
+    setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+  };
+
+  const handleConfirm = async () => {
+    if (!selectedTime) {
+      setErrorMessage("Selecciona un horario antes de confirmar.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const invitationRef = doc(collection(db, "interviewInvitations"));
+      const invitationId = invitationRef.id;
+      const meetingDateLabel = `${selectedMonth} ${selectedDate}`;
+      const meetingStatus = "Pendiente de aprobación";
+
+      // const uploadedDocuments = await Promise.all(
+      //   documents.map(async (docItem) => {
+      //     const storagePath = `interview-invitations/${invitationId}/${docItem.file.name}`;
+      //     const fileRef = ref(storage, storagePath);
+      //     await uploadBytes(fileRef, docItem.file);
+      //     const downloadUrl = await getDownloadURL(fileRef);
+      //     return {
+      //       name: docItem.file.name,
+      //       size: docItem.file.size,
+      //       contentType: docItem.file.type,
+      //       storagePath,
+      //       downloadUrl,
+      //     };
+      //   }),
+      // );
+      const uploadedDocuments: {
+        name: string;
+        size: number;
+        contentType: string;
+        storagePath: string;
+        downloadUrl: string;
+      }[] = [];
+
+      await setDoc(invitationRef, {
+        employeeId: candidateId,
+        candidateName,
+        candidateRole,
+        candidateImage,
+        meetingDate: meetingDateLabel,
+        meetingTime: selectedTime,
+        meetingLink: null,
+        meetingStatus,
+        timezone: "EST (NY)",
+        documents: uploadedDocuments,
+        createdAt: serverTimestamp(),
+      });
+
+      const emailSubject = `Interview invitation for ${candidateName}`;
+      const emailText = `Nueva invitación de entrevista.\n\nCandidato: ${candidateName}\nID empleado: ${candidateId}\nRol: ${candidateRole}\nFecha: ${meetingDateLabel}\nHora: ${selectedTime}\nLink de reunión: ${meetingStatus}\n`;
+      const emailHtml = `
+        <p><strong>Nueva invitación de entrevista</strong></p>
+        <p><strong>Candidato:</strong> ${candidateName}</p>
+        <p><strong>ID empleado:</strong> ${candidateId}</p>
+        <p><strong>Rol:</strong> ${candidateRole}</p>
+        <p><strong>Fecha:</strong> ${meetingDateLabel}</p>
+        <p><strong>Hora:</strong> ${selectedTime}</p>
+        <p><strong>Link de reunión:</strong> ${meetingStatus}</p>
+      `;
+
+      await addDoc(collection(db, "mail"), {
+        to: "jhuimaru@nttdata.com",
+        message: {
+          subject: emailSubject,
+          text: emailText,
+          html: emailHtml,
+        },
+        meeting: {
+          invitationId,
+          employeeId: candidateId,
+          candidateName,
+          candidateRole,
+          meetingDate: meetingDateLabel,
+          meetingTime: selectedTime,
+          meetingLink: null,
+          meetingStatus,
+        },
+        createdAt: serverTimestamp(),
+      });
+
+      setDocuments([]);
+      setSuccessPayload({
+        meetingDate: meetingDateLabel,
+        meetingTime: selectedTime,
+        meetingLink: meetingStatus,
+      });
+      setIsSuccessOpen(true);
+      onClose();
+    } catch (error) {
+      console.error("Failed to send invitation:", error);
+      setErrorMessage(
+        "No se pudo enviar la invitación. Revisa la configuración de Firebase.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const daysInMonth = [
     { day: 28, prev: true },
@@ -53,7 +223,8 @@ export default function ScheduleInterviewModal({
   ];
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} showCloseButton={false}>
+    <>
+      <Modal isOpen={isOpen} onClose={onClose} showCloseButton={false}>
       {/* Header */}
       <div className="px-8 py-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
         <div className="flex items-center gap-4">
@@ -124,38 +295,51 @@ export default function ScheduleInterviewModal({
                 Interview Documents
               </h5>
               <div className="space-y-2 mb-4">
-                <div className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-slate-400">
-                      description
-                    </span>
-                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      Technical_Requirements.pdf
-                    </span>
-                  </div>
-                  <button className="text-slate-400 hover:text-red-500">
-                    <span className="material-symbols-outlined text-sm">
-                      delete
-                    </span>
-                  </button>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-slate-400">
-                      gavel
-                    </span>
-                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      SOW_Project_Echo.docx
-                    </span>
-                  </div>
-                  <button className="text-slate-400 hover:text-red-500">
-                    <span className="material-symbols-outlined text-sm">
-                      delete
-                    </span>
-                  </button>
-                </div>
+                {documents.length === 0 ? (
+                  <p className="text-[11px] text-slate-400">
+                    No documents uploaded yet.
+                  </p>
+                ) : (
+                  documents.map((docItem) => (
+                    <div
+                      key={docItem.id}
+                      className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="material-symbols-outlined text-slate-400">
+                          description
+                        </span>
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          {docItem.file.name}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveDocument(docItem.id)}
+                        className="text-slate-400 hover:text-red-500"
+                      >
+                        <span className="material-symbols-outlined text-sm">
+                          delete
+                        </span>
+                      </button>
+                    </div>
+                  ))
+                )}
               </div>
-              <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-[var(--ntt-blue)] hover:bg-blue-50/50 dark:hover:bg-blue-900/10 transition-all rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer text-center">
+              <input
+                id="interview-documents-input"
+                type="file"
+                multiple
+                accept=".pdf,.doc,.docx"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              <label
+                htmlFor="interview-documents-input"
+                onDrop={handleDrop}
+                onDragOver={(event) => event.preventDefault()}
+                className="border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-[var(--ntt-blue)] hover:bg-blue-50/50 dark:hover:bg-blue-900/10 transition-all rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer text-center"
+              >
                 <span className="material-symbols-outlined text-slate-400 mb-1">
                   upload_file
                 </span>
@@ -166,7 +350,7 @@ export default function ScheduleInterviewModal({
                 <p className="text-[9px] text-slate-400 mt-1">
                   PDF, DOCX up to 10MB
                 </p>
-              </div>
+              </label>
             </div>
           </div>
 
@@ -256,12 +440,63 @@ export default function ScheduleInterviewModal({
         {/* Footer */}
         <div className="px-8 py-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-end">
           <div className="flex gap-4">
-            <button className="px-8 py-4 bg-[var(--ntt-blue)] text-white rounded-2xl font-bold text-sm shadow-[0_10px_30px_rgba(0,96,223,0.3)] hover:bg-[#0050BC] hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-3">
-              Confirm & Send Invitation
-              <span className="material-symbols-outlined text-lg">send</span>
+            <div className="flex flex-col items-end gap-2">
+              {errorMessage ? (
+                <p className="text-xs text-red-500">{errorMessage}</p>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleConfirm}
+                disabled={isSubmitting || !selectedTime}
+                className={`px-8 py-4 rounded-2xl font-bold text-sm shadow-[0_10px_30px_rgba(0,96,223,0.3)] transition-all flex items-center gap-3 ${
+                  isSubmitting || !selectedTime
+                    ? "bg-slate-300 text-slate-600 cursor-not-allowed"
+                    : "bg-[var(--ntt-blue)] text-white hover:bg-[#0050BC] hover:-translate-y-0.5 active:translate-y-0"
+                }`}
+              >
+                {isSubmitting ? "Sending..." : "Confirm & Send Invitation"}
+                <span className="material-symbols-outlined text-lg">send</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={isSuccessOpen}
+        onClose={() => setIsSuccessOpen(false)}
+        showCloseButton={false}
+      >
+        <div className="px-8 py-10 bg-white dark:bg-slate-900 text-center">
+          <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+            <span className="material-symbols-outlined text-emerald-600">
+              check_circle
+            </span>
+          </div>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+            ¡Solicitud enviada con éxito!
+          </h3>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            La invitación para {candidateName} se envió correctamente.
+          </p>
+          {successPayload ? (
+            <div className="mt-4 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+              <p>Fecha: {successPayload.meetingDate}</p>
+              <p>Hora: {successPayload.meetingTime}</p>
+              <p>Link: {successPayload.meetingLink}</p>
+            </div>
+          ) : null}
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setIsSuccessOpen(false)}
+              className="px-6 py-3 bg-[var(--ntt-blue)] text-white rounded-xl font-semibold text-sm hover:bg-[#0050BC] transition-colors"
+            >
+              Cerrar
             </button>
           </div>
         </div>
       </Modal>
+    </>
   );
 }
