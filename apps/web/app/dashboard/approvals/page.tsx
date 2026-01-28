@@ -1,9 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  query,
+  where,
+} from "firebase/firestore";
+import { db } from "../../../lib/firebase";
 
 type ApprovalCandidate = {
   id: string;
+  invitationId: string;
+  employeeId?: string;
   name: string;
   role: string;
   image: string | null;
@@ -19,77 +31,40 @@ type ApprovalCandidate = {
   insights: string[];
 };
 
-const approvalQueue: ApprovalCandidate[] = [
-  {
-    id: "alexander-wright",
-    name: "Alexander Wright",
-    role: "Principal Cloud Architect",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M",
-    matchScore: 98,
-    company: "Banco Corp",
-    dueTime: "Due in 2h",
-    dueUrgency: "urgent",
-    experience: "12+ Years",
-    location: "New York, US",
-    salary: "$155,000 /yr",
-    skills: [
-      { name: "AWS", required: 90, candidate: 98 },
-      { name: "Kubernetes", required: 85, candidate: 92 },
-      { name: "Terraform", required: 80, candidate: 95 },
-      { name: "Security", required: 75, candidate: 88 },
-    ],
-    insights: [
-      "Led $4M cloud migration at Fortune 500 company",
-      "AWS Solutions Architect Professional certified",
-      "Strong experience with banking compliance (PCI-DSS)",
-    ],
-  },
-  {
-    id: "elena-rodriguez",
-    name: "Elena Rodriguez",
-    role: "System Lead",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAneh6vvaWliYMsjTcAJ29pJKiA70x5I5CEyHqhFgKZUO1Ryfr8YOhuYefdLuglcvEnnYwGTarphdO-nYk4SP5U9h2mMYYpa8kA74z8Y_63bskwftAxGTC42vHZqA1DeGwMQV_KyAIwazdXB4HKque4akg7tUsZ3uqqis1dwngR76bUmqf4qlecCXV6t2f14y-iLvmlDCRp7sQnZFp_OihlrscHsUYDGByjXyQIaOS4UJPBNmtB__4eJd2VQR5lD5zlzRGms0QpP_s",
-    matchScore: 94,
-    company: "TechFlow",
-    dueTime: "Wait: 4h",
-    dueUrgency: "warning",
-    experience: "8+ Years",
-    location: "Madrid, Spain",
-    salary: "$120,000 /yr",
-    skills: [
-      { name: "Azure", required: 85, candidate: 94 },
-      { name: "DevOps", required: 80, candidate: 91 },
-      { name: "Python", required: 75, candidate: 89 },
-    ],
-    insights: [
-      "Managed infrastructure for 10M+ users",
-      "Microsoft Azure Expert certification",
-    ],
-  },
-  {
-    id: "marcus-king",
-    name: "Marcus King",
-    role: "DevOps Engineer",
-    image: null,
-    initials: "MK",
-    matchScore: 91,
-    company: "NTT Internal",
-    dueTime: "New Arrival",
-    dueUrgency: "normal",
-    experience: "6+ Years",
-    location: "London, UK",
-    salary: "$105,000 /yr",
-    skills: [
-      { name: "Docker", required: 80, candidate: 95 },
-      { name: "CI/CD", required: 85, candidate: 88 },
-      { name: "Kubernetes", required: 75, candidate: 82 },
-    ],
-    insights: [
-      "Strong GitOps experience",
-      "Previously at major fintech company",
-    ],
-  },
-];
+type InterviewInvitation = {
+  id: string;
+  employeeId?: string;
+  candidateName?: string;
+  candidateRole?: string;
+  candidateImage?: string;
+  meetingDate?: string;
+  meetingTime?: string;
+  meetingStatus?: string;
+  createdAt?: { toDate?: () => Date };
+};
+
+type EmployeeRecord = {
+  id: string;
+  employeeId?: string;
+  fullName?: string;
+  name?: string;
+  role?: string;
+  profileImage?: string;
+  avatarUrl?: string;
+  location?: {
+    city?: string;
+    region?: string;
+  };
+  country?: string;
+  yearsExperience?: number;
+  skillNames?: string[];
+  skills?: {
+    programmingLanguages?: string[];
+  };
+  assignment?: {
+    client?: string | null;
+  };
+};
 
 function SkillComparisonBar({ name, required, candidate }: { name: string; required: number; candidate: number }) {
   const isExceeding = candidate >= required;
@@ -122,7 +97,197 @@ function SkillComparisonBar({ name, required, candidate }: { name: string; requi
 }
 
 export default function ApprovalsPage() {
-  const [selectedCandidate, setSelectedCandidate] = useState<ApprovalCandidate>(approvalQueue[0]!);
+  const [invitations, setInvitations] = useState<InterviewInvitation[]>([]);
+  const [selectedInvitationId, setSelectedInvitationId] = useState<string | null>(null);
+  const [employeesById, setEmployeesById] = useState<Record<string, EmployeeRecord>>({});
+  const [employeeError, setEmployeeError] = useState<string | null>(null);
+  const [employeeLoadingId, setEmployeeLoadingId] = useState<string | null>(null);
+
+  const buildInitials = (name: string) =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("");
+
+  const buildMatchScore = (employee?: EmployeeRecord) => {
+    if (!employee) return 0;
+    const experience = employee.yearsExperience ?? 0;
+    const skillCount =
+      employee.skillNames?.length ??
+      employee.skills?.programmingLanguages?.length ??
+      0;
+    return Math.min(100, 60 + experience * 4 + skillCount * 2);
+  };
+
+  const buildSkills = (employee?: EmployeeRecord) => {
+    const rawSkills =
+      employee?.skillNames ??
+      employee?.skills?.programmingLanguages ??
+      [];
+    return rawSkills.slice(0, 4).map((name, index) => ({
+      name,
+      required: 80,
+      candidate: Math.min(100, 85 + index * 3),
+    }));
+  };
+
+  const buildInsights = (
+    invitation?: InterviewInvitation,
+    employee?: EmployeeRecord,
+  ) => {
+    const insights: string[] = [];
+    if (invitation?.meetingStatus) {
+      insights.push(`Estado de reunión: ${invitation.meetingStatus}.`);
+    }
+    if (employee?.yearsExperience !== undefined) {
+      insights.push(`${employee.yearsExperience}+ años de experiencia.`);
+    }
+    if (employee?.skillNames?.length) {
+      insights.push(`Skills clave: ${employee.skillNames.slice(0, 3).join(", ")}.`);
+    }
+    return insights.length
+      ? insights
+      : ["Pendiente de detalles del perfil del empleado."];
+  };
+
+  const buildLocation = (employee?: EmployeeRecord) => {
+    if (!employee) return "Ubicación pendiente";
+    const locationParts = [
+      employee.location?.city,
+      employee.location?.region,
+      employee.country,
+    ].filter(Boolean);
+    return locationParts.length ? locationParts.join(", ") : "Ubicación pendiente";
+  };
+
+  const buildCandidate = (
+    invitation: InterviewInvitation,
+    employee?: EmployeeRecord,
+  ): ApprovalCandidate => {
+    const name =
+      employee?.fullName ?? employee?.name ?? invitation.candidateName ?? "Sin nombre";
+    const role =
+      employee?.role ?? invitation.candidateRole ?? "Rol pendiente";
+    const image =
+      employee?.profileImage ??
+      employee?.avatarUrl ??
+      invitation.candidateImage ??
+      null;
+    const matchScore = buildMatchScore(employee);
+    const experience = employee?.yearsExperience
+      ? `${employee.yearsExperience}+ Years`
+      : "N/A";
+    const company = employee?.assignment?.client ?? "Interview Invitation";
+    const dueTime = invitation.meetingStatus ?? "Pendiente";
+    const salary = "N/A";
+
+    return {
+      id: invitation.id,
+      invitationId: invitation.id,
+      employeeId: invitation.employeeId,
+      name,
+      role,
+      image,
+      initials: image ? undefined : buildInitials(name),
+      matchScore,
+      company,
+      dueTime,
+      dueUrgency: "normal",
+      experience,
+      location: buildLocation(employee),
+      salary,
+      skills: buildSkills(employee),
+      insights: buildInsights(invitation, employee),
+    };
+  };
+
+  useEffect(() => {
+    const invitationsRef = collection(db, "interviewInvitations");
+    const unsubscribe = onSnapshot(invitationsRef, (snapshot) => {
+      const items = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...(docSnap.data() as Omit<InterviewInvitation, "id">),
+      }));
+      setInvitations(items);
+      if (!items.length) {
+        setSelectedInvitationId(null);
+        return;
+      }
+      const stillExists = selectedInvitationId
+        ? items.some((item) => item.id === selectedInvitationId)
+        : false;
+      if (!selectedInvitationId || !stillExists) {
+        setSelectedInvitationId(items[0]!.id);
+      }
+    });
+    return () => unsubscribe();
+  }, [selectedInvitationId]);
+
+  const approvalQueue = useMemo(
+    () =>
+      invitations.map((invitation) =>
+        buildCandidate(
+          invitation,
+          invitation.employeeId ? employeesById[invitation.employeeId] : undefined,
+        ),
+      ),
+    [invitations, employeesById],
+  );
+
+  const selectedInvitation = useMemo(
+    () =>
+      invitations.find((invitation) => invitation.id === selectedInvitationId) ??
+      invitations[0] ??
+      null,
+    [invitations, selectedInvitationId],
+  );
+
+  const selectedEmployee = selectedInvitation?.employeeId
+    ? employeesById[selectedInvitation.employeeId]
+    : undefined;
+
+  const selectedCandidate = selectedInvitation
+    ? buildCandidate(selectedInvitation, selectedEmployee)
+    : null;
+
+  const loadEmployee = async (employeeId: string) => {
+    if (employeesById[employeeId]) return;
+    setEmployeeLoadingId(employeeId);
+    setEmployeeError(null);
+    try {
+      const employeeRef = doc(db, "employees", employeeId);
+      const employeeSnap = await getDoc(employeeRef);
+      if (employeeSnap.exists()) {
+        setEmployeesById((prev) => ({
+          ...prev,
+          [employeeId]: { id: employeeSnap.id, ...(employeeSnap.data() as EmployeeRecord) },
+        }));
+        return;
+      }
+
+      const employeeQuery = query(
+        collection(db, "employees"),
+        where("employeeId", "==", employeeId),
+      );
+      const querySnap = await getDocs(employeeQuery);
+      if (!querySnap.empty) {
+        const docSnap = querySnap.docs[0]!;
+        setEmployeesById((prev) => ({
+          ...prev,
+          [employeeId]: { id: docSnap.id, ...(docSnap.data() as EmployeeRecord) },
+        }));
+      } else {
+        setEmployeeError("No se encontró el empleado.");
+      }
+    } catch (error) {
+      console.error("Failed to load employee:", error);
+      setEmployeeError("No se pudo cargar la información del empleado.");
+    } finally {
+      setEmployeeLoadingId(null);
+    }
+  };
 
   const urgencyColors = {
     urgent: "text-red-500",
@@ -153,20 +318,25 @@ export default function ApprovalsPage() {
           {approvalQueue.map((candidate) => (
             <button
               key={candidate.id}
-              onClick={() => setSelectedCandidate(candidate)}
+              onClick={() => {
+                setSelectedInvitationId(candidate.invitationId);
+                if (candidate.employeeId) {
+                  void loadEmployee(candidate.employeeId);
+                }
+              }}
               className={`w-full text-left p-4 rounded-2xl transition-all cursor-pointer ${
-                selectedCandidate.id === candidate.id
+                selectedCandidate?.id === candidate.id
                   ? "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-blue-500/5 ring-1 ring-blue-500/10"
                   : "bg-white/40 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-900"
               }`}
             >
-              <div className={`flex items-center gap-4 mb-4 ${selectedCandidate.id !== candidate.id ? "opacity-70" : ""}`}>
+              <div className={`flex items-center gap-4 mb-4 ${selectedCandidate?.id !== candidate.id ? "opacity-70" : ""}`}>
                 <div className="relative">
                   {candidate.image ? (
                     <img
                       alt={candidate.name}
                       className={`w-12 h-12 rounded-xl object-cover ${
-                        selectedCandidate.id === candidate.id ? "ring-2 ring-blue-500/20" : ""
+                        selectedCandidate?.id === candidate.id ? "ring-2 ring-blue-500/20" : ""
                       }`}
                       src={candidate.image}
                     />
@@ -175,7 +345,7 @@ export default function ApprovalsPage() {
                       {candidate.initials}
                     </div>
                   )}
-                  {selectedCandidate.id === candidate.id && candidate.dueUrgency === "urgent" && (
+                  {selectedCandidate?.id === candidate.id && candidate.dueUrgency === "urgent" && (
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-900" />
                   )}
                 </div>
@@ -200,6 +370,17 @@ export default function ApprovalsPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col gap-6 min-w-0 overflow-y-auto custom-scrollbar pb-32">
+        {!selectedCandidate ? (
+          <div className="glass-morphism rounded-[2.5rem] p-8 hero-glow relative overflow-hidden">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              No hay invitaciones pendientes
+            </h3>
+            <p className="text-sm text-slate-500 mt-2">
+              Cuando existan nuevas interviewInvitations aparecerán aquí en tiempo real.
+            </p>
+          </div>
+        ) : (
+        <>
         {/* Candidate Hero Card */}
         <div className="glass-morphism rounded-[2.5rem] p-8 hero-glow relative overflow-hidden">
           {/* Match Score */}
@@ -254,6 +435,14 @@ export default function ApprovalsPage() {
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{selectedCandidate.salary}</span>
                 </div>
               </div>
+              {employeeLoadingId === selectedCandidate.employeeId ? (
+                <p className="mt-4 text-xs text-slate-400">
+                  Cargando información del empleado...
+                </p>
+              ) : null}
+              {employeeError ? (
+                <p className="mt-2 text-xs text-amber-500">{employeeError}</p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -280,7 +469,9 @@ export default function ApprovalsPage() {
                     <span className="material-symbols-outlined text-blue-500 text-xl">auto_awesome</span>
                     <h5 className="text-xs font-black text-blue-600 uppercase tracking-wider">AI Verified Matching</h5>
                   </div>
-                  <p className="text-slate-800 dark:text-slate-200 text-base leading-relaxed mb-6">Alexander is an exceptional match. He previously directed the <span className="text-blue-600 font-bold">PCI-DSS v4.0 overhaul</span> for a global financial leader, managing Kafka throughput of 1.2B daily events with zero compliance failures.</p>
+                  <p className="text-slate-800 dark:text-slate-200 text-base leading-relaxed mb-6">
+                    {selectedCandidate.name} está en revisión para aprobación. Los detalles del match se actualizan en tiempo real cuando se completa la validación del perfil.
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     {selectedCandidate.skills.map((s) => (
                       <span key={s.name} className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 text-[11px] font-bold text-emerald-600 flex items-center gap-1.5"><span className="material-symbols-outlined text-[14px]">verified</span> {s.name.toUpperCase()}</span>
@@ -313,7 +504,13 @@ export default function ApprovalsPage() {
               <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><span className="material-symbols-outlined text-base">calendar_today</span> Meeting Logistics</h4>
               <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
                 <p className="text-[11px] font-bold text-blue-600 uppercase mb-2">Next Availability</p>
-                <p className="text-sm font-bold text-slate-900 dark:text-white mb-4">Tomorrow, 10:00 AM — 11:30 AM EST</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white mb-4">
+                  {selectedInvitation?.meetingDate ?? "Pendiente"}{" "}
+                  {selectedInvitation?.meetingTime ? `• ${selectedInvitation.meetingTime}` : ""}
+                </p>
+                <p className="text-[11px] font-semibold text-slate-500">
+                  {selectedInvitation?.meetingStatus ?? "Pendiente de aprobación"}
+                </p>
                 <div className="flex flex-col gap-2">
                   <button className="w-full py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-blue-500 transition-all flex items-center justify-center gap-2"><span className="material-symbols-outlined text-base">schedule</span> View All 3 Slots</button>
                 </div>
@@ -334,6 +531,8 @@ export default function ApprovalsPage() {
             </div>
           </div>
         </div>
+        </>
+        )}
       </div>
 
       {/* Fixed bottom action bar */}

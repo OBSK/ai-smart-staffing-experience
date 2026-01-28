@@ -86,10 +86,7 @@ async function fetchEmployeesBySkillsAndExperience(
     );
   }
 
-  console.log(constraints, ">>Constraints");
-
   const employeesQuery = query(employeesRef, ...constraints);
-  console.log(employeesQuery, ">>Employees");
   const querySnapshot = await getDocs(employeesQuery);
   const employees: Employee[] = [];
 
@@ -597,6 +594,7 @@ export default function MatchingPage({
           <ScheduleInterviewModal
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
+            candidateId={activeCandidate.id}
             candidateName={activeCandidate.name}
             candidateRole={activeCandidate.role}
             candidateImage={activeCandidate.image}
