@@ -10,21 +10,21 @@ interface StepConfig {
 }
 
 const loadingSteps: StepConfig[] = [
-  { 
-    id: "analyzing", 
-    icon: "search", 
+  {
+    id: "analyzing",
+    icon: "search",
     label: "Analyzing Search Context",
     description: "Extracting core project drivers and strategic requirements..."
   },
-  { 
-    id: "synthesizing", 
-    icon: "auto_awesome", 
+  {
+    id: "synthesizing",
+    icon: "auto_awesome",
     label: "Synthesizing Responses",
     description: "Processing your answers to refine the talent matching criteria..."
   },
-  { 
-    id: "matching", 
-    icon: "person_search", 
+  {
+    id: "matching",
+    icon: "person_search",
     label: "Matching Experts",
     description: "Scanning global talent pool for the perfect match to your needs..."
   },
@@ -36,10 +36,10 @@ interface StepProgressLineProps {
   isGeneratingTags?: boolean;
 }
 
-export default function StepProgressLine({ 
-  currentStep, 
+export default function StepProgressLine({
+  currentStep,
   tags = [],
-  isGeneratingTags = false 
+  isGeneratingTags = false
 }: StepProgressLineProps) {
   const currentIndex = loadingSteps.findIndex((s) => s.id === currentStep);
   const current = loadingSteps[currentIndex];
@@ -51,13 +51,13 @@ export default function StepProgressLine({
         <div className="relative w-full h-40 flex items-center justify-center mb-10">
           {/* Horizontal line */}
           <div className="absolute w-full h-[1px] bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
-          
+
           {/* Large glow background */}
           <div className="absolute w-48 h-48 bg-[var(--ntt-blue)] opacity-[0.03] rounded-full animate-pulse blur-3xl" />
 
           {/* Animated gradient line */}
           <motion.div
-            animate={{ 
+            animate={{
               opacity: [0.4, 1, 0.4],
               scaleX: [0.6, 0.7, 0.6],
             }}
@@ -96,10 +96,10 @@ export default function StepProgressLine({
           <div className="relative z-10 w-24 h-24 rounded-full border border-[var(--ntt-blue)]/30 bg-[var(--ntt-blue-soft)] flex items-center justify-center shadow-[0_0_50px_rgba(0,96,223,0.1)]">
             {/* Rotating dashed border */}
             <div className="absolute inset-0 rounded-full border-2 border-dashed border-[var(--ntt-blue)]/20 animate-[spin_10s_linear_infinite]" />
-            
+
             {/* Ping effect */}
             <div className="absolute inset-0 rounded-full border-2 border-[var(--ntt-blue)]/40 animate-ping opacity-20" />
-            
+
             {/* Spinning loading border */}
             <motion.div
               animate={{ rotate: 360 }}
@@ -115,7 +115,7 @@ export default function StepProgressLine({
                   initial={{ y: 20, opacity: 0, scale: 0.8 }}
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   exit={{ y: -20, opacity: 0, scale: 0.8 }}
-                  transition={{ 
+                  transition={{
                     type: "spring",
                     stiffness: 300,
                     damping: 25,
@@ -159,9 +159,9 @@ export default function StepProgressLine({
               initial={{ opacity: 0, y: 15, filter: "blur(4px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -15, filter: "blur(4px)" }}
-              transition={{ 
+              transition={{
                 duration: 0.5,
-                ease: [0.22, 1, 0.36, 1] 
+                ease: [0.22, 1, 0.36, 1]
               }}
             >
               <h2 className="text-3xl md:text-4xl font-light text-slate-800 dark:text-white mb-3 tracking-tight">
@@ -187,7 +187,7 @@ export default function StepProgressLine({
             <span className="material-symbols-outlined text-sm">fingerprint</span>
             {isGeneratingTags ? "Requirement DNA Synthesis" : "Requirement DNA"}
           </div>
-          
+
           <div className="flex flex-wrap justify-center gap-3 max-w-2xl">
             <AnimatePresence mode="popLayout">
               {isGeneratingTags ? (
@@ -207,7 +207,7 @@ export default function StepProgressLine({
                       className="w-1.5 h-1.5 rounded-full bg-[var(--ntt-blue)]"
                     />
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Generating...</span>
-                    
+
                     {/* Shimmer effect */}
                     <motion.div
                       animate={{ x: ['-100%', '100%'] }}

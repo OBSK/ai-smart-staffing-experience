@@ -8,136 +8,205 @@ import {
   StepProgressLine,
   InputStep,
 } from "./components";
+import {
+  SKILLS_AGENT_PROMPT,
+  extractQuestionsFromResponse,
+  extractSkillsFromResponse,
+  cleanThinkingBlocks,
+  type Question,
+  type Skill,
+} from "../../../lib/skillsAgent";
 
 type Step = "input" | "analyzing" | "questions" | "synthesizing" | "matching";
 
-// Simulated AI extraction - in production this would call an API
-const extractTagsFromRequirement = (requirement: string): string[] => {
-  const keywords: Record<string, string[]> = {
-    cloud: ["Cloud Architecture", "AWS Ecosystem"],
-    java: ["Senior Java Developer", "JVM Expert"],
-    banking: ["Financial Domain", "Banking Systems"],
-    microservices: ["Microservices Architecture", "Distributed Systems"],
-    aws: ["AWS Ecosystem", "Cloud Native"],
-    migration: ["Cloud Migration", "Modernization"],
-    architecture: ["Solution Architecture", "System Design"],
-    compliance: ["Compliance Expert", "Security Focus"],
-    legacy: ["Legacy Modernization", "System Migration"],
-    native: ["Cloud Native", "Modern Stack"],
-  };
-
-  const requirement_lower = requirement.toLowerCase();
-  const tags = new Set<string>();
-
-  Object.entries(keywords).forEach(([key, values]) => {
-    if (requirement_lower.includes(key)) {
-      values.forEach((v) => tags.add(v));
-    }
-  });
-
-  // Add some default tags if none found
-  if (tags.size === 0) {
-    tags.add("Technical Expert");
-    tags.add("Project Delivery");
-  }
-
-  // Always add these context tags
-  tags.add("Scalability Focus");
-  tags.add("Remote");
-
-  return Array.from(tags).slice(0, 5);
-};
-
-// Generate refined tags based on answers
-const generateRefinedTags = (
-  baseTags: string[],
-  answers: Record<string, string>
-): string[] => {
-  const refinedTags = [...baseTags];
-
-  if (answers.expertise) {
-    refinedTags.push(`${answers.expertise} Level`);
-  }
-  if (answers.engagement) {
-    refinedTags.push(answers.engagement);
-  }
-  if (answers.timeline) {
-    refinedTags.push(answers.timeline.split(" ")[0] + " Term");
-  }
-
-  return refinedTags.slice(0, 6);
-};
+const LLM_ENDPOINT = process.env.NEXT_PUBLIC_LLM_ENDPOINT || "http://localhost:3001/llm";
 
 export default function DiscoveryPage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("input");
   const [requirement, setRequirement] = useState("");
+  const [conversation, setConversation] = useState<Array<{ role: string; content: string }>>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [finalSkills, setFinalSkills] = useState<Skill[]>([]);
   const [extractedTags, setExtractedTags] = useState<string[]>([]);
-  const [refinedTags, setRefinedTags] = useState<string[]>([]);
 
-  const handleSubmitRequirement = useCallback(() => {
+  const callLLM = async (messages: Array<{ role: string; content: string }>) => {
+    const response = await fetch(LLM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`LLM API error: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.messages;
+  };
+
+  const handleSubmitRequirement = useCallback(async () => {
     if (!requirement.trim()) return;
 
-    // Start analyzing (this generates the questions)
     setStep("analyzing");
 
-    // Simulate AI processing and question generation
-    setTimeout(() => {
-      const tags = extractTagsFromRequirement(requirement);
-      setExtractedTags(tags);
+    try {
+      // Initialize conversation with system prompt and user requirement
+      const initialMessages = [
+        { role: "system", content: SKILLS_AGENT_PROMPT },
+        {
+          role: "user",
+          content: `Aquí están los requerimientos del proyecto:\n\n${requirement}`
+        },
+      ];
 
-      // Show questions immediately after analyzing
-      setStep("questions");
-    }, 2500);
-  }, [requirement]);
+      const responseMessages = await callLLM(initialMessages);
+      const assistantMessage = responseMessages[responseMessages.length - 1];
+      const cleanedResponse = cleanThinkingBlocks(assistantMessage.content);
+
+      // Check if response contains questions
+      const detectedQuestions = extractQuestionsFromResponse(assistantMessage.content);
+
+      if (detectedQuestions && detectedQuestions.length > 0) {
+        // Store conversation with cleaned response
+        setConversation([
+          ...initialMessages,
+          { role: "assistant", content: cleanedResponse },
+        ]);
+        setQuestions(detectedQuestions);
+
+        // Extract some basic tags for UI (use all questions, deduplicated)
+        const tags = Array.from(new Set(detectedQuestions.map(q => q.text.split('?')[0].substring(0, 30))));
+        setExtractedTags(tags);
+
+        setStep("questions");
+      } else {
+        // Check if response contains final skills
+        const detectedSkills = extractSkillsFromResponse(assistantMessage.content);
+
+        if (detectedSkills && detectedSkills.length > 0) {
+          setFinalSkills(detectedSkills);
+          const tags = Array.from(new Set(detectedSkills.map(s => {
+            const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+            return isAgnostic ? s.category : s.name;
+          })));
+          setExtractedTags(tags);
+          setStep("matching");
+
+          // Navigate to matching page with generated skills
+          setTimeout(() => {
+            const skillNames = detectedSkills.map(s => s.name);
+            const params = new URLSearchParams();
+            params.set("skills", skillNames.join(","));
+            params.set("level", "Senior"); // Podrías extraer esto del análisis de IA también
+            params.set("minYearsExperience", "5");
+            params.set("contextTitle", requirement.substring(0, 50));
+
+            // Store skills with weight conversion in localStorage for matching page
+            const skillsWithWeight = detectedSkills.map(s => ({
+              name: s.name,
+              level: s.target_level,
+              category: s.category,
+              weight: s.importance_score * 20 // Convert 1-5 to 0-100
+            }));
+            localStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
+
+            router.push(`/search-match/matching?${params.toString()}`);
+          }, 3000);
+        } else {
+          console.error("No questions or skills detected in response");
+          setStep("input");
+        }
+      }
+    } catch (error) {
+      console.error("Error calling LLM:", error);
+      setStep("input");
+    }
+  }, [requirement, router]);
 
   const handleSubmitAnswers = useCallback(
-    (payload: {
-      answers: Record<string, string>;
-      matchingProps: {
-        skills: string[];
-        level: string;
-        minYearsExperience: number;
-        contextTitle: string;
-      };
-    }) => {
-      const { answers, matchingProps } = payload;
-      // Show synthesizing step first
+    async (answers: Record<string, string>) => {
       setStep("synthesizing");
 
-      // Process answers and generate refined tags
-      setTimeout(() => {
-        const refined = generateRefinedTags(extractedTags, answers);
-        setRefinedTags(refined);
+      try {
+        // Build CSV with answers
+        const csvLines = ['question;answer'];
+        Object.entries(answers).forEach(([question, answer]) => {
+          const q = question.replace(/;/g, ',');
+          const a = answer.replace(/;/g, ',');
+          csvLines.push(`${q};${a}`);
+        });
+        const answersCsv = csvLines.join('\n');
 
-        // Move to matching step
-        setStep("matching");
+        // Continue conversation with answers
+        const updatedConversation = [
+          ...conversation,
+          { role: "user", content: answersCsv },
+        ];
 
-        // Navigate to results after matching animation
-        setTimeout(() => {
-          const params = new URLSearchParams();
-          if (matchingProps.skills.length) {
-            params.set("skills", matchingProps.skills.join(","));
-          }
-          params.set("level", matchingProps.level);
-          params.set(
-            "minYearsExperience",
-            String(matchingProps.minYearsExperience),
-          );
-          params.set("contextTitle", matchingProps.contextTitle);
-          const queryString = params.toString();
-          router.push(
-            queryString
-              ? `/search-match/matching?${queryString}`
-              : "/search-match/matching",
-          );
-        }, 4500);
-      }, 2500);
+        const responseMessages = await callLLM(updatedConversation);
+        const assistantMessage = responseMessages[responseMessages.length - 1];
+        const cleanedResponse = cleanThinkingBlocks(assistantMessage.content);
+
+        // Check if AI is asking more questions
+        const newQuestions = extractQuestionsFromResponse(assistantMessage.content);
+
+        if (newQuestions && newQuestions.length > 0) {
+          // AI asked more questions, go back to questions step
+          setConversation([
+            ...updatedConversation,
+            { role: "assistant", content: cleanedResponse },
+          ]);
+          setQuestions(newQuestions);
+          setStep("questions");
+          return;
+        }
+
+        // Check if response contains final skills
+        const detectedSkills = extractSkillsFromResponse(assistantMessage.content);
+
+        if (detectedSkills && detectedSkills.length > 0) {
+          setFinalSkills(detectedSkills);
+          const tags = Array.from(new Set(detectedSkills.map(s => {
+            const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+            return isAgnostic ? s.category : s.name;
+          })));
+          setExtractedTags(tags);
+          setStep("matching");
+
+          // Navigate to matching page with generated skills
+          setTimeout(() => {
+            const skillNames = detectedSkills.map(s => s.name);
+            const params = new URLSearchParams();
+            params.set("skills", skillNames.join(","));
+            params.set("level", "Senior"); // Podrías extraer esto del análisis de IA también
+            params.set("minYearsExperience", "5");
+            params.set("contextTitle", requirement.substring(0, 50));
+
+            // Store skills with weight conversion in localStorage for matching page
+            const skillsWithWeight = detectedSkills.map(s => ({
+              name: s.name,
+              level: s.target_level,
+              category: s.category,
+              weight: s.importance_score * 20 // Convert 1-5 to 0-100
+            }));
+            localStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
+
+            router.push(`/search-match/matching?${params.toString()}`);
+          }, 3000);
+        } else {
+          console.error("No skills detected in final response");
+          setStep("questions");
+        }
+      } catch (error) {
+        console.error("Error processing answers:", error);
+        setStep("questions");
+      }
     },
-    [extractedTags, router]
+    [conversation, router]
   );
 
-  const currentTags = step === "matching" ? refinedTags : extractedTags;
+  const currentTags = extractedTags;
 
   return (
     <div className="bg-mesh text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
@@ -162,10 +231,10 @@ export default function DiscoveryPage() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.3 }}
               >
-                <StepProgressLine 
+                <StepProgressLine
                   currentStep={step as "analyzing" | "synthesizing" | "matching"}
-                  tags={step === "analyzing" ? [] : currentTags}
-                  isGeneratingTags={step === "analyzing"}
+                  tags={step === "matching" ? currentTags : []}
+                  isGeneratingTags={step === "analyzing" || step === "synthesizing"}
                 />
               </motion.div>
             )}
@@ -173,6 +242,7 @@ export default function DiscoveryPage() {
             {step === "questions" && (
               <QuestionsStep
                 key="questions"
+                questions={questions}
                 extractedTags={extractedTags}
                 onSubmitAnswers={handleSubmitAnswers}
               />

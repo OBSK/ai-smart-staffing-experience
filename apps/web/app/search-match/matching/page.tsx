@@ -12,6 +12,8 @@ import {
 } from "firebase/firestore";
 import ScheduleInterviewModal from "../components/ScheduleInterviewModal";
 import { db } from "../../../lib/firebase";
+import RefineSkillsModal, { Skill } from "./components/RefineSkillsModal";
+import SkillBadge from "./components/SkillBadge";
 
 const defaultSkills: string[] = [];
 
@@ -62,6 +64,7 @@ type Candidate = {
   rationale: string;
   strengths: string[];
   projects: { title: string; role: string }[];
+  skills: Skill[];
 };
 
 type QueryFilters = {
@@ -106,6 +109,7 @@ export default function MatchingPage({
 }: MatchingPageProps) {
   const searchParams = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isRefineModalOpen, setIsRefineModalOpen] = useState(false);
   const [activeCandidateId, setActiveCandidateId] = useState<string | null>(
     null,
   );
@@ -135,6 +139,24 @@ export default function MatchingPage({
     () => contextTitleFromQuery ?? contextTitle,
     [contextTitleFromQuery, contextTitle],
   );
+
+  // Skills requeridas por el proyecto (con matching AI)
+  const [requiredSkills, setRequiredSkills] = useState<Skill[]>([]);
+
+  // Load skills from localStorage if available
+  useEffect(() => {
+    const storedSkills = localStorage.getItem("discoveredSkills");
+    if (storedSkills) {
+      try {
+        const parsedSkills = JSON.parse(storedSkills);
+        setRequiredSkills(parsedSkills);
+        // Clear after loading to avoid stale data
+        localStorage.removeItem("discoveredSkills");
+      } catch (error) {
+        console.error("Failed to parse discovered skills:", error);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const runSearch = async () => {
@@ -185,6 +207,13 @@ export default function MatchingPage({
             ? matchedSkills.map((skill) => `Experience with ${skill}`)
             : ["Profile aligned with current filters."];
 
+          // Generar skills del candidato para el badge
+          const candidateSkills: Skill[] = (employee.skillNames ?? []).map((skillName) => ({
+            name: skillName,
+            level: 4, // Nivel default, podrías mejorarlo con datos reales
+            category: "Tech Stack",
+          }));
+
           return {
             id: employee.employeeId ?? employee.id,
             name: employeeName,
@@ -205,6 +234,7 @@ export default function MatchingPage({
               : "Matches experience and level requirements.",
             strengths,
             projects: [],
+            skills: candidateSkills,
           } as Candidate;
         });
 
@@ -222,6 +252,19 @@ export default function MatchingPage({
 
     runSearch();
   }, [resolvedSkills, resolvedLevel, resolvedMinYearsExperience]);
+
+  // Todas las skills disponibles de todos los candidatos
+  const allAvailableSkills = useMemo(() => {
+    const skillsMap = new Map<string, Skill>();
+    candidates.forEach((candidate) => {
+      candidate.skills.forEach((skill) => {
+        if (!skillsMap.has(skill.name)) {
+          skillsMap.set(skill.name, skill);
+        }
+      });
+    });
+    return Array.from(skillsMap.values());
+  }, []);
 
   const badgeClassMap = useMemo<Record<Candidate["badge"], string>>(
     () => ({
@@ -266,6 +309,20 @@ export default function MatchingPage({
     setIsModalOpen(true);
   };
 
+  // Verificar si una skill del candidato hace match con las skills requeridas
+  const isSkillMatched = (skillName: string): boolean => {
+    return requiredSkills.some(
+      (reqSkill) => reqSkill.name.toLowerCase() === skillName.toLowerCase()
+    );
+  };
+
+  // Manejar la aplicación de cambios del modal de refine
+  const handleApplySkills = (updatedSkills: Skill[]) => {
+    setRequiredSkills(updatedSkills);
+    // Aquí podrías agregar lógica para re-analizar los matches con IA
+    console.log("Updated skills:", updatedSkills);
+  };
+
   return (
     <div className="bg-[#FDFDFF] dark:bg-[#080B14] text-slate-900 dark:text-slate-100 min-h-screen pt-16">
       <div className="sticky top-16 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 border-b border-slate-200 dark:border-slate-800/50 z-40">
@@ -301,11 +358,13 @@ export default function MatchingPage({
                     Min XP: {resolvedMinYearsExperience} yrs
                   </span>
                 </div>
-                <button className="px-3 py-1 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800 transition-colors">
-                  <span className="material-symbols-outlined text-[14px] text-slate-400">
+                <button
+                  onClick={() => setIsRefineModalOpen(true)}
+                  className="overflow-hidden px-3 py-1 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800 transition-colors group">
+                  <span className="material-symbols-outlined inline-block origin-center text-[14px] text-slate-400 transition-transform transition-colors duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:rotate-90 group-hover:text-[var(--ntt-blue)]">
                     add
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase transition-colors duration-200 group-hover:text-[var(--ntt-blue)]">
                     Refine
                   </span>
                 </button>
@@ -392,9 +451,20 @@ export default function MatchingPage({
                               {candidate.badge}
                             </span>
                           </div>
-                          <p className="text-lg font-bold text-[var(--ntt-blue)] mb-4">
+                          <p className="text-lg font-bold text-[var(--ntt-blue)] mb-3">
                             {candidate.role}
                           </p>
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            {candidate.skills.map((skill) => (
+                              <SkillBadge
+                                key={skill.name}
+                                name={skill.name}
+                                level={skill.level}
+                                isMatched={isSkillMatched(skill.name)}
+                                variant="compact"
+                              />
+                            ))}
+                          </div>
                           <div className="flex flex-wrap gap-6">
                             <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[10px] uppercase tracking-wider">
                               <span className="material-symbols-outlined text-base text-slate-400">
@@ -600,6 +670,13 @@ export default function MatchingPage({
             candidateImage={activeCandidate.image}
           />
         ) : null}
+        <RefineSkillsModal
+          isOpen={isRefineModalOpen}
+          onClose={() => setIsRefineModalOpen(false)}
+          selectedSkills={requiredSkills}
+          availableSkills={allAvailableSkills}
+          onApply={handleApplySkills}
+        />
         <div className="fixed top-0 right-0 h-full w-4 bg-gradient-to-l from-blue-500/5 to-transparent pointer-events-none"></div>
         <div className="fixed top-0 left-0 h-full w-4 bg-gradient-to-r from-blue-500/5 to-transparent pointer-events-none"></div>
       </div>

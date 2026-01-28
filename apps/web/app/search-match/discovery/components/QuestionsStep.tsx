@@ -4,14 +4,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
 interface Question {
-  id: string;
-  category: string;
-  question: string;
-  options: string[];
-  customPlaceholder: string;
+  text: string;
+  quick_replies: string[];
 }
 
 interface QuestionsStepProps {
+  questions: Question[];
   extractedTags: string[];
   onSubmitAnswers: (payload: {
     answers: Record<string, string>;
@@ -24,31 +22,8 @@ interface QuestionsStepProps {
   }) => void;
 }
 
-const defaultQuestions: Question[] = [
-  {
-    id: "expertise",
-    category: "Technical Proficiency",
-    question: "What is the required level of expertise?",
-    options: ["Associate / Pro", "Architect Level", "Foundational"],
-    customPlaceholder: "Or describe specifics...",
-  },
-  {
-    id: "engagement",
-    category: "Engagement Model",
-    question: "Which delivery model best suits your roadmap?",
-    options: ["Full-time Managed", "Augmented Staffing", "Strategic Advisory"],
-    customPlaceholder: "Define custom engagement...",
-  },
-  {
-    id: "timeline",
-    category: "Project Timeline",
-    question: "What is your expected project duration?",
-    options: ["Short-term (1-3 months)", "Medium (3-6 months)", "Long-term (6+ months)"],
-    customPlaceholder: "Specify your timeline...",
-  },
-];
-
 export default function QuestionsStep({
+  questions,
   extractedTags,
   onSubmitAnswers,
 }: QuestionsStepProps) {
@@ -61,15 +36,15 @@ export default function QuestionsStep({
     contextTitle: "Banking Infrastructure Overhaul",
   };
 
-  const handleOptionSelect = (questionId: string, option: string) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: option }));
-    setCustomInputs((prev) => ({ ...prev, [questionId]: "" }));
+  const handleOptionSelect = (questionText: string, option: string) => {
+    setAnswers((prev) => ({ ...prev, [questionText]: option }));
+    setCustomInputs((prev) => ({ ...prev, [questionText]: "" }));
   };
 
-  const handleCustomInput = (questionId: string, value: string) => {
-    setCustomInputs((prev) => ({ ...prev, [questionId]: value }));
+  const handleCustomInput = (questionText: string, value: string) => {
+    setCustomInputs((prev) => ({ ...prev, [questionText]: value }));
     if (value.trim()) {
-      setAnswers((prev) => ({ ...prev, [questionId]: value }));
+      setAnswers((prev) => ({ ...prev, [questionText]: value }));
     }
   };
 
@@ -77,7 +52,7 @@ export default function QuestionsStep({
     onSubmitAnswers({ answers, matchingProps: matchingDefaults });
   };
 
-  const allAnswered = defaultQuestions.every((q) => answers[q.id]);
+  const allAnswered = questions.every((q) => answers[q.text]);
 
   return (
     <motion.div
@@ -107,46 +82,49 @@ export default function QuestionsStep({
       {/* Questions - flex-1 to take all available space */}
       <div className="flex-1 overflow-y-auto px-2 pb-6 scroll-hide min-h-0">
         <div className="space-y-6">
-          {defaultQuestions.map((q, index) => (
+          {questions.map((q, index) => (
             <motion.div
-              key={q.id}
+              key={q.text}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 + index * 0.15, duration: 0.6 }}
               className={`glass-panel rounded-3xl p-8 border-white/40 shadow-xl hover:border-[var(--ntt-blue)]/30 ${
-                answers[q.id] ? "border-[var(--ntt-blue)]/30" : ""
+                answers[q.text] ? "border-[var(--ntt-blue)]/30" : ""
               }`}
             >
-              <p className="text-sm font-bold uppercase tracking-widest text-[var(--ntt-blue)] mb-4">
-                {q.category}
-              </p>
               <h3 className="text-xl font-medium text-slate-800 dark:text-slate-100 mb-6">
-                {q.question}
+                {q.text}
               </h3>
-              <div className="flex flex-wrap gap-3 mb-6">
-                {q.options.map((option) => (
-                  <motion.button
-                    key={option}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => handleOptionSelect(q.id, option)}
-                    className={`px-5 py-2.5 rounded-full border transition-all text-sm font-medium ${
-                      answers[q.id] === option
-                        ? "bg-[var(--ntt-blue)] text-white border-[var(--ntt-blue)]"
-                        : "border-slate-200 dark:border-slate-700 hover:bg-[var(--ntt-blue)] hover:text-white hover:border-[var(--ntt-blue)]"
-                    }`}
-                  >
-                    {option}
-                  </motion.button>
-                ))}
-              </div>
+
+              {/* Show quick replies if available */}
+              {q.quick_replies.length > 0 && (
+                <div className="flex flex-wrap gap-3 mb-6">
+                  {q.quick_replies.map((option) => (
+                    <motion.button
+                      key={option}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => handleOptionSelect(q.text, option)}
+                      className={`px-5 py-2.5 rounded-full border transition-all text-sm font-medium ${
+                        answers[q.text] === option
+                          ? "bg-[var(--ntt-blue)] text-white border-[var(--ntt-blue)]"
+                          : "border-slate-200 dark:border-slate-700 hover:bg-[var(--ntt-blue)] hover:text-white hover:border-[var(--ntt-blue)]"
+                      }`}
+                    >
+                      {option}
+                    </motion.button>
+                  ))}
+                </div>
+              )}
+
+              {/* Custom input */}
               <div className="relative">
                 <input
                   className="w-full bg-slate-50/50 dark:bg-slate-900/50 border border-slate-200/50 dark:border-slate-700/50 rounded-xl px-4 py-3 text-sm focus:ring-[var(--ntt-blue)] focus:border-[var(--ntt-blue)] outline-none transition-all"
-                  placeholder={q.customPlaceholder}
+                  placeholder={q.quick_replies.length > 0 ? "Or describe specifics..." : "Your answer..."}
                   type="text"
-                  value={customInputs[q.id] || ""}
-                  onChange={(e) => handleCustomInput(q.id, e.target.value)}
+                  value={customInputs[q.text] || ""}
+                  onChange={(e) => handleCustomInput(q.text, e.target.value)}
                 />
               </div>
             </motion.div>
