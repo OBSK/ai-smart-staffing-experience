@@ -133,7 +133,9 @@ export default function DiscoveryPage() {
         const csvLines = ['question;answer'];
         Object.entries(answers).forEach(([question, answer]) => {
           const q = question.replace(/;/g, ',');
-          const a = answer.replace(/;/g, ',');
+          // Handle answer as string or array
+          const answerStr = Array.isArray(answer) ? answer.join(', ') : String(answer);
+          const a = answerStr.replace(/;/g, ',');
           csvLines.push(`${q};${a}`);
         });
         const answersCsv = csvLines.join('\n');
