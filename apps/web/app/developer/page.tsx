@@ -100,6 +100,9 @@ export default function DeveloperPage() {
   const searchParams = useSearchParams();
   const employeeId = searchParams.get("id") ?? searchParams.get("employeeId");
   const [employee, setEmployee] = useState<EmployeeDoc | null>(null);
+  const [isEmployeeLoading, setIsEmployeeLoading] = useState(
+    Boolean(employeeId),
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [modalState, setModalState] = useState<ModalState>("none");
   const [feedback, setFeedback] = useState("");
@@ -117,17 +120,21 @@ export default function DeveloperPage() {
   useEffect(() => {
     if (!employeeId) {
       setEmployee(null);
+      setIsEmployeeLoading(false);
       return;
     }
 
+    setIsEmployeeLoading(true);
     const employeeRef = doc(db, "employees", employeeId);
     const unsubscribe = onSnapshot(employeeRef, (snapshot) => {
       if (!snapshot.exists()) {
         setEmployee(null);
+        setIsEmployeeLoading(false);
         return;
       }
 
       setEmployee({ ...(snapshot.data() as EmployeeDoc) });
+      setIsEmployeeLoading(false);
 
     });
 
@@ -480,6 +487,64 @@ export default function DeveloperPage() {
     }
   };
 
+  const SkeletonBlock = ({ className }: { className: string }) => (
+    <div
+      className={`animate-pulse rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 ${className}`}
+    />
+  );
+
+  const SkeletonSidebar = () => (
+    <div className="flex flex-col gap-8">
+      <div className="rounded-3xl border border-slate-200/60 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/60 p-6">
+        <div className="flex items-center gap-4 mb-6">
+          <SkeletonBlock className="h-16 w-16 rounded-2xl" />
+          <div className="flex-1 space-y-3">
+            <SkeletonBlock className="h-4 w-3/4" />
+            <SkeletonBlock className="h-3 w-1/2" />
+          </div>
+        </div>
+        <SkeletonBlock className="h-3 w-full mb-2" />
+        <SkeletonBlock className="h-3 w-5/6 mb-2" />
+        <SkeletonBlock className="h-3 w-2/3" />
+      </div>
+
+      <div className="rounded-3xl border border-slate-200/60 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/60 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <SkeletonBlock className="h-3 w-1/3" />
+          <SkeletonBlock className="h-8 w-20" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <SkeletonBlock className="h-8 w-24" />
+          <SkeletonBlock className="h-8 w-20" />
+          <SkeletonBlock className="h-8 w-28" />
+          <SkeletonBlock className="h-8 w-24" />
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-slate-200/60 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/60 p-6 space-y-4">
+        <SkeletonBlock className="h-3 w-2/5" />
+        <div className="space-y-3">
+          <SkeletonBlock className="h-20 w-full rounded-3xl" />
+          <SkeletonBlock className="h-20 w-full rounded-3xl" />
+        </div>
+      </div>
+    </div>
+  );
+
+  const SkeletonMain = () => (
+    <div className="rounded-[2.5rem] border border-slate-200/60 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/60 p-8 space-y-6">
+      <div className="flex items-center justify-between">
+        <SkeletonBlock className="h-4 w-1/3" />
+        <SkeletonBlock className="h-10 w-40" />
+      </div>
+      <SkeletonBlock className="h-64 w-full rounded-3xl" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SkeletonBlock className="h-24 w-full rounded-3xl" />
+        <SkeletonBlock className="h-24 w-full rounded-3xl" />
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* Navigation */}
@@ -490,7 +555,9 @@ export default function DeveloperPage() {
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           {/* Sidebar */}
           <div className="lg:w-[420px] shrink-0 flex flex-col gap-8 sticky top-28">
-            {employee ? (
+            {isEmployeeLoading ? (
+              <SkeletonSidebar />
+            ) : employee ? (
               <ProfileCard
                 key={employee.id}
                 name={profileName}
@@ -500,7 +567,7 @@ export default function DeveloperPage() {
               />
             ) : null}
 
-            {employee?.skills ? (
+            {!isEmployeeLoading && employee?.skills ? (
               <SkillsPanel
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
@@ -513,22 +580,28 @@ export default function DeveloperPage() {
               />
             ) : null}
 
-            <ProjectExperiencePanel
-              projectExperiences={derivedProjects}
-              onAddProject={() => setModalState("addProject")}
-            />
+            {!isEmployeeLoading ? (
+              <ProjectExperiencePanel
+                projectExperiences={derivedProjects}
+                onAddProject={() => setModalState("addProject")}
+              />
+            ) : null}
           </div>
 
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col gap-8 min-w-0">
-            <SkillEvolutionHub
-              evidenceText={evidenceText}
-              setEvidenceText={setEvidenceText}
-              uploadedFile={uploadedFile}
-              onFileUpload={handleFileUpload}
-              onStartAnalysis={handleStartAnalysis}
-              employeeId={employeeId}
-            />
+            {isEmployeeLoading ? (
+              <SkeletonMain />
+            ) : (
+              <SkillEvolutionHub
+                evidenceText={evidenceText}
+                setEvidenceText={setEvidenceText}
+                uploadedFile={uploadedFile}
+                onFileUpload={handleFileUpload}
+                onStartAnalysis={handleStartAnalysis}
+                employeeId={employeeId}
+              />
+            )}
           </div>
         </div>
       </main>
