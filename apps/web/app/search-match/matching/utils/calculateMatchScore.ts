@@ -1,0 +1,70 @@
+import type { Skill } from "../components/RefineSkillsModal";
+import type { Employee } from "../types.ts";
+
+interface MatchScoreResult {
+  matchScore: number;
+  matchedSkillsList: string[];
+}
+
+export function calculateMatchScore(
+  employee: Employee,
+  requiredSkills: Skill[],
+  resolvedSkills: string[]
+): MatchScoreResult {
+  let totalScore = 0;
+  let maxPossibleScore = 0;
+  const matchedSkillsList: string[] = [];
+
+  if (requiredSkills && requiredSkills.length > 0) {
+    requiredSkills.forEach((reqSkill) => {
+      const reqName = String(reqSkill.name).toLowerCase();
+      const reqLevel = reqSkill.level || 3;
+      const reqWeight = (reqSkill as any).weight || 50;
+      const isAgnostic = (reqSkill as any).agnostic || false;
+
+      maxPossibleScore += reqWeight;
+
+      let employeeSkill = null;
+
+      if (isAgnostic) {
+        employeeSkill = (employee.skills?.customSkills || []).find(
+          (cs: { name: string; category: string; level: number }) =>
+            String(cs.category || "").toLowerCase() === reqName
+        );
+      } else {
+        const hasInSkillNames = (employee.skillNames || []).some(
+          (sn: string) => String(sn).toLowerCase() === reqName
+        );
+        if (hasInSkillNames) {
+          employeeSkill =
+            (employee.skills?.customSkills || []).find(
+              (cs: { name: string; category: string; level: number }) =>
+                String(cs.name).toLowerCase() === reqName
+            ) || { name: reqName, level: 3, category: "" };
+        }
+      }
+
+      if (employeeSkill) {
+        matchedSkillsList.push(reqName);
+        const empLevel = employeeSkill.level || 3;
+        const levelRatio = Math.min(1, empLevel / reqLevel);
+        totalScore += reqWeight * levelRatio;
+      }
+    });
+  } else {
+    const normalizedSkills = resolvedSkills.map((skill) => skill.toLowerCase());
+    const customSkillNames =
+      employee.skillNames?.map((skill: string) => skill.toLowerCase()) ?? [];
+    const matchedSkills = normalizedSkills.filter((skill) =>
+      customSkillNames.includes(skill)
+    );
+    matchedSkillsList.push(...matchedSkills);
+    maxPossibleScore = normalizedSkills.length * 100;
+    totalScore = matchedSkills.length * 100;
+  }
+
+  const matchScore =
+    maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
+
+  return { matchScore, matchedSkillsList };
+}

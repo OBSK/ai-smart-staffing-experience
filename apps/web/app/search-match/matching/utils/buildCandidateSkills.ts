@@ -1,0 +1,42 @@
+import type { Skill } from "../components/RefineSkillsModal";
+import type { Employee } from "../types.ts";
+
+export function buildCandidateSkills(
+  employee: Employee,
+  isSkillMatched: (skillName: string) => boolean
+): Skill[] {
+  const skillMap = new Map<string, Skill>();
+
+  // Añadir customSkills (tienen name, category, level)
+  (employee.skills?.customSkills || []).forEach((cs) => {
+    const name = String(cs.name).toLowerCase();
+    const cat = String(cs.category || "").toLowerCase();
+    if (!skillMap.has(name)) {
+      skillMap.set(name, {
+        name,
+        level: cs.level || 4,
+        category: cat || "Tech Stack",
+      });
+    }
+  });
+
+  // Añadir skillNames que no estén ya presentes
+  (employee.skillNames || []).forEach((sn) => {
+    const name = String(sn).toLowerCase();
+    if (!skillMap.has(name)) {
+      skillMap.set(name, {
+        name,
+        level: 4,
+        category: "Tech Stack",
+      });
+    }
+  });
+
+  const allSkillsArr = Array.from(skillMap.values());
+
+  // Priorizar los que hagan match con los tags (isSkillMatched) y rellenar con el resto hasta 6
+  const matchedSkillsArr = allSkillsArr.filter((s) => isSkillMatched(s.name));
+  const otherSkillsArr = allSkillsArr.filter((s) => !isSkillMatched(s.name));
+
+  return [...matchedSkillsArr, ...otherSkillsArr].slice(0, 6);
+}

@@ -95,21 +95,29 @@ export default function DiscoveryPage() {
 
           // Navigate to matching page with generated skills
           setTimeout(() => {
-            const skillNames = detectedSkills.map(s => s.name);
+            // Para skills agnostic, usar categoría; para otras, usar name
+            const skillNames = detectedSkills.map(s => {
+              const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+              return isAgnostic ? s.category : s.name;
+            });
             const params = new URLSearchParams();
             params.set("skills", skillNames.join(","));
             params.set("level", "Senior"); // Podrías extraer esto del análisis de IA también
             params.set("minYearsExperience", "5");
             params.set("contextTitle", requirement.substring(0, 50));
 
-            // Store skills with weight conversion in localStorage for matching page
-            const skillsWithWeight = detectedSkills.map(s => ({
-              name: s.name,
-              level: s.target_level,
-              category: s.category,
-              weight: s.importance_score * 20 // Convert 1-5 to 0-100
-            }));
-            localStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
+            // Store skills with weight conversion in sessionStorage for matching page
+            const skillsWithWeight = detectedSkills.map(s => {
+              const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+              return {
+                name: isAgnostic ? s.category : s.name,
+                level: s.target_level,
+                category: s.category,
+                agnostic: isAgnostic,
+                weight: s.importance_score * 20 // Convert 1-5 to 0-100
+              };
+            });
+            sessionStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
 
             router.push(`/search-match/matching?${params.toString()}`);
           }, 3000);
@@ -125,13 +133,21 @@ export default function DiscoveryPage() {
   }, [requirement, router]);
 
   const handleSubmitAnswers = useCallback(
-    async (answers: Record<string, string>) => {
+    async (payload: {
+      answers: Record<string, string>;
+      matchingProps: {
+        skills: string[];
+        level: string;
+        minYearsExperience: number;
+        contextTitle: string;
+      };
+    }) => {
       setStep("synthesizing");
 
       try {
         // Build CSV with answers
         const csvLines = ['question;answer'];
-        Object.entries(answers).forEach(([question, answer]) => {
+        Object.entries(payload.answers).forEach(([question, answer]) => {
           const q = question.replace(/;/g, ',');
           // Handle answer as string or array
           const answerStr = Array.isArray(answer) ? answer.join(', ') : String(answer);
@@ -178,21 +194,29 @@ export default function DiscoveryPage() {
 
           // Navigate to matching page with generated skills
           setTimeout(() => {
-            const skillNames = detectedSkills.map(s => s.name);
+            // Para skills agnostic, usar categoría; para otras, usar name
+            const skillNames = detectedSkills.map(s => {
+              const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+              return isAgnostic ? s.category : s.name;
+            });
             const params = new URLSearchParams();
             params.set("skills", skillNames.join(","));
             params.set("level", "Senior"); // Podrías extraer esto del análisis de IA también
             params.set("minYearsExperience", "5");
             params.set("contextTitle", requirement.substring(0, 50));
 
-            // Store skills with weight conversion in localStorage for matching page
-            const skillsWithWeight = detectedSkills.map(s => ({
-              name: s.name,
-              level: s.target_level,
-              category: s.category,
-              weight: s.importance_score * 20 // Convert 1-5 to 0-100
-            }));
-            localStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
+            // Store skills with weight conversion in sessionStorage for matching page
+            const skillsWithWeight = detectedSkills.map(s => {
+              const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+              return {
+                name: isAgnostic ? s.category : s.name,
+                level: s.target_level,
+                category: s.category,
+                agnostic: isAgnostic,
+                weight: s.importance_score * 20 // Convert 1-5 to 0-100
+              };
+            });
+            sessionStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
 
             router.push(`/search-match/matching?${params.toString()}`);
           }, 3000);
