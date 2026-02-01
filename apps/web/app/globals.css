@@ -156,6 +156,13 @@ body {
     inset 0 0 20px rgba(255, 255, 255, 0.2);
   animation: pulse 4s ease-in-out infinite;
 }
+
+/* AI Button Gradient */
+.ai-button-gradient {
+  background: linear-gradient(135deg, #0060df 0%, #003d8f 100%);
+  color: white;
+}
+
 .ai-orb-ring {
   position: absolute;
   inset: 0;

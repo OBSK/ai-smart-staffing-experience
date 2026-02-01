@@ -19,14 +19,11 @@ export type Employee = {
   };
   skillNames?: string[];
   skillCategories?: string[];
-  skills?: {
-    programmingLanguages?: string[];
-    customSkills?: Array<{
+  skills?: Array<{
       name: string;
       category: string;
       level: number;
-    }>;
-  };
+  }>;
 };
 
 export type Candidate = {
@@ -49,6 +46,6 @@ export type Candidate = {
 
 export type QueryFilters = {
   skills: string[];
-  level: string;
+  level: number;
   minYearsExperience: number;
 };

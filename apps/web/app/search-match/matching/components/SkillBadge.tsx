@@ -7,6 +7,17 @@ type SkillBadgeProps = {
   variant?: "default" | "compact";
 };
 
+const getLevelLabel = (level: number): string => {
+  const labels: Record<number, string> = {
+    1: "Junior",
+    2: "Mid",
+    3: "Senior",
+    4: "Expert",
+    5: "Master",
+  };
+  return labels[level] || "Mid";
+};
+
 export default function SkillBadge({
   name,
   level,
@@ -39,13 +50,13 @@ export default function SkillBadge({
           {name}
         </span>
         <span
-          className={`text-[9px] font-black px-1.5 py-0.5 rounded ${
+          className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
             isMatched
               ? "bg-slate-100 dark:bg-slate-800 text-slate-500"
               : "bg-slate-100/50 dark:bg-slate-800/50 text-slate-400"
           }`}
         >
-          L{level}
+          {getLevelLabel(level)}
         </span>
       </div>
     );
@@ -74,13 +85,13 @@ export default function SkillBadge({
         {name}
       </span>
       <span
-        className={`text-[10px] font-black px-2 py-0.5 rounded ${
+        className={`text-[10px] font-bold px-2 py-0.5 rounded ${
           isMatched
             ? "bg-slate-100 dark:bg-slate-800 text-slate-500"
             : "bg-slate-100/50 dark:bg-slate-800/50 text-slate-400"
         }`}
       >
-        L{level}
+        {getLevelLabel(level)}
       </span>
     </div>
   );

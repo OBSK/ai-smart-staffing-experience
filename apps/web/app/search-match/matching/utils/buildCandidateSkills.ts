@@ -1,39 +1,62 @@
 import type { Skill } from "../components/RefineSkillsModal";
 import type { Employee } from "../types.ts";
 
+/**
+ * Normaliza el nombre de una skill:
+ * - Convierte a minúsculas
+ * - Elimina signos de puntuación
+ * - Convierte espacios a guiones bajos
+ */
+const normalizeSkillName = (name: string): string => {
+  return String(name)
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '') // Eliminar puntuación
+    .replace(/\s+/g, '_') // Convertir espacios a _
+    .trim();
+};
+
 export function buildCandidateSkills(
   employee: Employee,
   isSkillMatched: (skillName: string) => boolean
 ): Skill[] {
   const skillMap = new Map<string, Skill>();
 
-  // Añadir customSkills (tienen name, category, level)
-  (employee.skills?.customSkills || []).forEach((cs) => {
-    const name = String(cs.name).toLowerCase();
-    const cat = String(cs.category || "").toLowerCase();
-    if (!skillMap.has(name)) {
-      skillMap.set(name, {
-        name,
-        level: cs.level || 1,
-        category: cat || "Tech Stack",
-      });
-    }
+  // Primero, crear un mapa de skills para búsqueda rápida por nombre
+  const skillsMap = new Map<string, { level: number; category: string; originalName: string }>();
+  (employee.skills || []).forEach((skill) => {
+    const normalizedName = normalizeSkillName(skill.name);
+    const originalName = String(skill.name).trim();
+    const originalCategory = String(skill.category || "Tech Stack").trim(); // NO convertir a minúsculas
+
+    skillsMap.set(normalizedName, {
+      level: skill.level || 1,
+      category: originalCategory, // Mantener el formato original
+      originalName,
+    });
+  });
+
+  // Añadir skills al mapa principal
+  skillsMap.forEach((value, normalizedName) => {
+    skillMap.set(normalizedName, {
+      name: value.originalName, // Usar el nombre original para mostrar
+      level: value.level,
+      category: value.category || "Tech Stack",
+    });
   });
 
   // Añadir skillNames que no estén ya presentes
-  // Intentar buscar el nivel en customSkills primero
+  // Buscar el nivel en skills primero
   (employee.skillNames || []).forEach((sn) => {
-    const name = String(sn).toLowerCase();
-    if (!skillMap.has(name)) {
-      // Buscar si existe en customSkills para obtener el nivel correcto
-      const customSkill = (employee.skills?.customSkills || []).find(
-        (cs) => String(cs.name).toLowerCase() === name
-      );
+    const normalizedName = normalizeSkillName(sn);
+    const originalName = String(sn).trim();
+    if (!skillMap.has(normalizedName)) {
+      // Buscar si existe en skills para obtener el nivel correcto
+      const skillData = skillsMap.get(normalizedName);
 
-      skillMap.set(name, {
-        name,
-        level: customSkill?.level || 1,
-        category: "Tech Stack",
+      skillMap.set(normalizedName, {
+        name: originalName, // Usar el nombre original para mostrar
+        level: skillData?.level || 1,
+        category: skillData?.category || "Tech Stack",
       });
     }
   });
@@ -41,8 +64,11 @@ export function buildCandidateSkills(
   const allSkillsArr = Array.from(skillMap.values());
 
   // Priorizar los que hagan match con los tags (isSkillMatched) y rellenar con el resto hasta 6
-  const matchedSkillsArr = allSkillsArr.filter((s) => isSkillMatched(s.name));
-  const otherSkillsArr = allSkillsArr.filter((s) => !isSkillMatched(s.name));
+  // Normalizar el nombre antes de verificar el match
+  const matchedSkillsArr = allSkillsArr.filter((s) => isSkillMatched(normalizeSkillName(s.name)));
+  const otherSkillsArr = allSkillsArr.filter((s) => !isSkillMatched(normalizeSkillName(s.name)));
 
-  return [...matchedSkillsArr, ...otherSkillsArr].slice(0, 6);
+  const result = [...matchedSkillsArr, ...otherSkillsArr].slice(0, 6);
+
+  return result;
 }

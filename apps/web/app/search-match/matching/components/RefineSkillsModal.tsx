@@ -11,6 +11,17 @@ export type Skill = {
   weight?: number;
 };
 
+const getLevelLabel = (level: number): string => {
+  const labels: Record<number, string> = {
+    1: "Junior",
+    2: "Mid",
+    3: "Senior",
+    4: "Expert",
+    5: "Master",
+  };
+  return labels[level] || "Mid";
+};
+
 type RefineSkillsModalProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -31,7 +42,23 @@ export default function RefineSkillsModal({
   );
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const searchRef = useRef<HTMLDivElement>(null);
+
+  // Sincronizar skills cuando cambie selectedSkills (al abrir el modal)
+  useEffect(() => {
+    if (isOpen) {
+      setSkills(selectedSkills.map((s) => ({ ...s, weight: s.weight || 50 })));
+    }
+  }, [isOpen, selectedSkills]);
+
+  // Inicializar las categorías expandidas al abrir el modal
+  useEffect(() => {
+    if (isOpen) {
+      const categories = new Set(skills.map(s => s.category || "Other"));
+      setExpandedCategories(categories);
+    }
+  }, [isOpen, skills]);
 
   // Cerrar dropdown al hacer click fuera
   useEffect(() => {
@@ -95,6 +122,19 @@ export default function RefineSkillsModal({
     );
   };
 
+  const handleLevelChange = (skillName: string) => {
+    setSkills(
+      skills.map((s) => {
+        if (s.name === skillName) {
+          // Ciclar entre niveles 1-5
+          const newLevel = s.level >= 5 ? 1 : s.level + 1;
+          return { ...s, level: newLevel };
+        }
+        return s;
+      })
+    );
+  };
+
   const handleRemoveSkill = (skillName: string) => {
     setSkills(skills.filter((s) => s.name !== skillName));
   };
@@ -113,16 +153,28 @@ export default function RefineSkillsModal({
     setSkills(selectedSkills.map((s) => ({ ...s, weight: 50 })));
   };
 
+  const toggleCategory = (category: string) => {
+    setExpandedCategories((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(category)) {
+        newSet.delete(category);
+      } else {
+        newSet.add(category);
+      }
+      return newSet;
+    });
+  };
+
   const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      "Tech Stack": "blue",
-      Cloud: "sky",
-      "Domain Expertise": "indigo",
-      Security: "purple",
-      "Soft Skills": "amber",
-      Other: "slate",
+    const colors: Record<string, { bg: string; dot: string }> = {
+      "Tech Stack": { bg: "#EFF6FF", dot: "#3B82F6" },
+      Cloud: { bg: "#F0F9FF", dot: "#0EA5E9" },
+      "Domain Expertise": { bg: "#EEF2FF", dot: "#6366F1" },
+      Security: { bg: "#FAF5FF", dot: "#A855F7" },
+      "Soft Skills": { bg: "#FFFBEB", dot: "#F59E0B" },
+      Other: { bg: "#F8FAFC", dot: "#64748B" },
     };
-    return colors[category] || "slate";
+    return colors[category] || { bg: "#F8FAFC", dot: "#64748B" };
   };
 
   return (
@@ -172,7 +224,7 @@ export default function RefineSkillsModal({
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                transition={{ 
+                transition={{
                   duration: 0.2,
                   ease: [0.23, 1, 0.32, 1]
                 }}
@@ -190,9 +242,8 @@ export default function RefineSkillsModal({
                         >
                           <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
                             <span
-                              className={`w-1 h-1 bg-${getCategoryColor(
-                                category
-                              )}-500 rounded-full`}
+                              className="w-1 h-1 rounded-full"
+                              style={{ backgroundColor: getCategoryColor(category).dot }}
                             ></span>{" "}
                             {category}
                           </h4>
@@ -207,8 +258,8 @@ export default function RefineSkillsModal({
                                   add
                                 </span>{" "}
                                 {skill.name}
-                                <span className="text-[9px] font-black bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">
-                                  L{skill.level}
+                                <span className="text-[9px] font-bold bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">
+                                  {getLevelLabel(skill.level)}
                                 </span>
                               </button>
                             ))}
@@ -227,7 +278,7 @@ export default function RefineSkillsModal({
                       {searchTerm.trim() ? "search_off" : "search"}
                     </span>
                     <p className="text-sm font-medium text-slate-400">
-                      {searchTerm.trim() 
+                      {searchTerm.trim()
                         ? `No skills found matching "${searchTerm}"`
                         : "Start typing to search for skills"}
                     </p>
@@ -239,70 +290,126 @@ export default function RefineSkillsModal({
         </div>
       </div>
 
-      {/* Skills con Sliders */}
+      {/* Skills con Sliders - Agrupados por Categoría */}
       <div className="px-8 py-6 overflow-y-auto custom-scrollbar flex-1">
-        <div className="space-y-8">
-          {Object.entries(groupedSelectedSkills).map(
-            ([category, categorySkills]) => (
-              <div key={category}>
-                <div className="flex items-center justify-between mb-4 group cursor-pointer">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 flex items-center gap-2">
-                    <span
-                      className={`w-1.5 h-1.5 bg-${getCategoryColor(
-                        category
-                      )}-500 rounded-full`}
-                    ></span>
-                    {category}
-                  </h3>
-                  <span className="material-symbols-outlined text-slate-300 group-hover:text-slate-500 transition-colors text-sm">
-                    expand_more
-                  </span>
-                </div>
+        {Object.keys(groupedSelectedSkills).length === 0 ? (
+          <div className="text-center py-12">
+            <span className="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-700 mb-4 block">
+              category
+            </span>
+            <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300 mb-2">
+              No Skills Selected
+            </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Use the search bar above to add skills to your criteria
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {Object.entries(groupedSelectedSkills).map(
+              ([category, categorySkills]) => {
+                const isExpanded = expandedCategories.has(category);
+                const categoryColor = getCategoryColor(category);
 
-                <div className="space-y-6">
-                  {categorySkills.map((skill) => (
-                    <div key={skill.name} className="space-y-2">
-                      <div className="flex justify-between items-center">
-                        <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                          {skill.name}
-                          <span className="ml-2 text-[9px] font-black bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">
-                            L{skill.level}
-                          </span>
-                        </label>
-                        <span className="text-[10px] font-black text-[var(--ntt-blue)] bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded">
-                          {skill.weight}% Weight
+                return (
+                  <div key={category} className="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700 overflow-hidden">
+                    {/* Category Header */}
+                    <button
+                      onClick={() => toggleCategory(category)}
+                      className="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: getCategoryColor(category).dot }}
+                        ></div>
+                        <h3 className="text-xs font-black uppercase tracking-[0.15em] text-slate-700 dark:text-slate-300">
+                          {category}
+                        </h3>
+                        <span className="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                          {categorySkills.length}
                         </span>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <input
-                          className="flex-1 h-1 bg-slate-100 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[var(--ntt-blue)] slider-thumb"
-                          type="range"
-                          min="0"
-                          max="100"
-                          value={skill.weight}
-                          onChange={(e) =>
-                            handleWeightChange(
-                              skill.name,
-                              parseInt(e.target.value)
-                            )
-                          }
-                        />
-                        <button
-                          onClick={() => handleRemoveSkill(skill.name)}
-                          className="text-slate-300 hover:text-red-500 transition-colors flex items-center justify-center"
+                      <span className={`material-symbols-outlined text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-all ${isExpanded ? 'rotate-180' : ''}`}>
+                        expand_more
+                      </span>
+                    </button>
+
+                    {/* Category Skills */}
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                          className="overflow-hidden"
                         >
-                          <span className="material-symbols-outlined text-lg">
-                            delete
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )
-          )}
-        </div>
+                          <div className="px-4 pb-4 space-y-5 border-t border-slate-100 dark:border-slate-700 pt-4">
+                            {categorySkills.map((skill) => (
+                              <div key={skill.name} className="space-y-3">
+                                <div className="flex justify-between items-center">
+                                  <div className="flex items-center gap-2">
+                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                                      {skill.name}
+                                    </label>
+                                    <button
+                                      onClick={() => handleLevelChange(skill.name)}
+                                      className="text-[9px] font-bold bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded text-slate-500 dark:text-slate-400 hover:bg-[var(--ntt-blue)] hover:text-white transition-all cursor-pointer flex items-center gap-1"
+                                      title="Click to change level"
+                                    >
+                                      <span className="material-symbols-outlined text-[12px]">trending_up</span>
+                                      {getLevelLabel(skill.level)}
+                                    </button>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[11px] font-black text-[var(--ntt-blue)] bg-blue-50 dark:bg-blue-900/30 px-2.5 py-1 rounded">
+                                      {skill.weight}%
+                                    </span>
+                                    <button
+                                      onClick={() => handleRemoveSkill(skill.name)}
+                                      className="text-slate-300 hover:text-red-500 transition-colors flex items-center justify-center w-7 h-7 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                                    >
+                                      <span className="material-symbols-outlined text-[18px]">
+                                        delete
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {/* Slider con etiquetas */}
+                                <div className="space-y-1">
+                                  <input
+                                    className="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[var(--ntt-blue)] slider-thumb"
+                                    type="range"
+                                    min="0"
+                                    max="100"
+                                    value={skill.weight}
+                                    onChange={(e) =>
+                                      handleWeightChange(
+                                        skill.name,
+                                        parseInt(e.target.value)
+                                      )
+                                    }
+                                  />
+                                  <div className="flex justify-between text-[9px] font-medium text-slate-400">
+                                    <span>Optional</span>
+                                    <span>Nice to Have</span>
+                                    <span>Critical</span>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        )}
       </div>
 
       {/* Footer */}

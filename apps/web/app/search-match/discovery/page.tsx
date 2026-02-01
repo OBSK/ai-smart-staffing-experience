@@ -60,6 +60,10 @@ export default function DiscoveryPage() {
         },
       ];
 
+      // Store the main requirement in sessionStorage
+      sessionStorage.setItem("mainRequirement", requirement);
+      sessionStorage.setItem("discoveryQuestions", JSON.stringify([]));
+
       const responseMessages = await callLLM(initialMessages);
       const assistantMessage = responseMessages[responseMessages.length - 1];
       const cleanedResponse = cleanThinkingBlocks(assistantMessage.content);
@@ -103,7 +107,9 @@ export default function DiscoveryPage() {
                 level: s.target_level,
                 category: s.category,
                 agnostic: isAgnostic,
-                weight: s.importance_score // Now 1-100 scale
+                weight: s.importance_score, // Now 1-100 scale
+                importance_score: s.importance_score,
+                target_level: s.target_level
               };
             });
             sessionStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
@@ -144,6 +150,13 @@ export default function DiscoveryPage() {
           csvLines.push(`${q};${a}`);
         });
         const answersCsv = csvLines.join('\n');
+
+        // Store questions and answers in sessionStorage
+        const questionsAndAnswers = Object.entries(payload.answers).map(([question, answer]) => ({
+          question,
+          answer
+        }));
+        sessionStorage.setItem("discoveryQuestions", JSON.stringify(questionsAndAnswers));
 
         // Continue conversation with answers
         const updatedConversation = [
@@ -191,7 +204,9 @@ export default function DiscoveryPage() {
                 level: s.target_level,
                 category: s.category,
                 agnostic: isAgnostic,
-                weight: s.importance_score // Now 1-100 scale
+                weight: s.importance_score, // Now 1-100 scale
+                importance_score: s.importance_score,
+                target_level: s.target_level
               };
             });
             sessionStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));

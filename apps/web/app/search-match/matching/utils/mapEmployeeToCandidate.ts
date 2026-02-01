@@ -20,8 +20,14 @@ export function mapEmployeeToCandidate(
     .join(", ");
   const experienceValue = employee.yearsExperience ?? 0;
   const experienceLabel = experienceValue ? `${experienceValue}+` : "N/A";
-  const languages = employee.skills?.programmingLanguages?.length
-    ? employee.skills.programmingLanguages.join(", ")
+
+  // Extraer lenguajes de programación del array de skills
+  const programmingLanguages = (employee.skills || [])
+    .filter((skill) => String(skill.category).toLowerCase() === 'language')
+    .map((skill) => skill.name)
+    .slice(0, 3); // Limitar a 3 lenguajes principales
+  const languages = programmingLanguages.length > 0
+    ? programmingLanguages.join(", ")
     : "N/A";
 
   const { matchScore, matchedSkillsList } = calculateMatchScore(

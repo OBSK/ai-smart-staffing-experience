@@ -1,15 +1,124 @@
 "use client";
 
-import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import ScheduleInterviewModal from "../../components/ScheduleInterviewModal";
 
 export default function CandidateDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [candidate, setCandidate] = useState<any>(null);
+  const [showAIAnalysis, setShowAIAnalysis] = useState(false);
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
 
-  // Mock candidate data - en producción vendría de una API
-  const candidate = {
+  useEffect(() => {
+    // Intentar cargar el candidato desde sessionStorage
+    const candidateData = sessionStorage.getItem(`candidate_${params.id}`);
+
+    if (candidateData) {
+      try {
+        const parsedCandidate = JSON.parse(candidateData);
+        // Transformar el formato de skills si es necesario
+        const transformedCandidate = transformCandidateData(parsedCandidate);
+        setCandidate(transformedCandidate);
+      } catch (error) {
+        console.error("Failed to parse candidate data:", error);
+        // Usar datos mock si falla
+        setCandidate(getMockCandidate(params.id));
+      }
+    } else {
+      // Si no hay datos en sessionStorage, usar mock
+      setCandidate(getMockCandidate(params.id));
+    }
+  }, [params.id]);
+
+  // Función para transformar datos del candidato al formato esperado
+  const transformCandidateData = (rawCandidate: any) => {
+    // Si ya tiene el formato correcto (objeto con categorías), devolverlo tal cual
+    if (rawCandidate.skills && typeof rawCandidate.skills === 'object' && !Array.isArray(rawCandidate.skills)) {
+      return rawCandidate;
+    }
+
+    // Transformar skills de array a objeto agrupado dinámicamente por categoría
+    const skillsByCategory: Record<string, Array<{ name: string; level: number }>> = {};
+
+    if (Array.isArray(rawCandidate.skills)) {
+      rawCandidate.skills.forEach((skill: any) => {
+        const skillName = skill.name || skill;
+        const skillLevel = skill.level || 1;
+        const category = skill.category || 'Other';
+
+        // Crear la categoría si no existe
+        if (!skillsByCategory[category]) {
+          skillsByCategory[category] = [];
+        }
+
+        skillsByCategory[category].push({
+          name: skillName,
+          level: skillLevel
+        });
+      });
+    }
+
+    return {
+      ...rawCandidate,
+      refId: rawCandidate.refId || `#${rawCandidate.id}`,
+      image: rawCandidate.image || '/vercel.svg',
+      availability: 'Immediate', // Siempre disponible inmediatamente
+      optimizations: rawCandidate.optimizations || [
+        "Continue expanding diverse project experience",
+        "Explore emerging technologies in the field",
+      ],
+      projects: rawCandidate.projects && rawCandidate.projects.length > 0
+        ? rawCandidate.projects
+        : [
+          {
+            title: "Enterprise Cloud Migration",
+            role: "Technical Lead",
+            period: "2023 - Present",
+            outcome: "Successfully migrated 50+ microservices to cloud infrastructure, reducing operational costs by 35%",
+            tags: ["AWS", "Kubernetes", "Docker", "Terraform"],
+            status: "active",
+          },
+          {
+            title: "Real-Time Data Pipeline",
+            role: "Senior Engineer",
+            period: "2022 - 2023",
+            outcome: "Built scalable data pipeline processing 1M+ events/day with 99.9% uptime",
+            tags: ["Kafka", "Python", "Redis", "PostgreSQL"],
+            status: "completed",
+          },
+          {
+            title: "Mobile App Modernization",
+            role: "Full Stack Developer",
+            period: "2021 - 2022",
+            outcome: "Redesigned mobile experience increasing user engagement by 45%",
+            tags: ["React Native", "TypeScript", "GraphQL"],
+            status: "completed",
+          },
+          {
+            title: "Security Framework Implementation",
+            role: "Security Engineer",
+            period: "2020 - 2021",
+            outcome: "Implemented zero-trust security model across 200+ services, achieving SOC 2 compliance",
+            tags: ["Security", "OAuth", "JWT", "CI/CD"],
+            status: "completed",
+          },
+          {
+            title: "API Gateway Development",
+            role: "Backend Engineer",
+            period: "2019 - 2020",
+            tags: ["Node.js", "Express", "MongoDB", "REST API"],
+            status: "completed",
+          },
+        ],
+      skills: skillsByCategory,
+    };
+  };
+
+  // Función para datos mock (fallback)
+  const getMockCandidate = (id: any) => ({
     id: params.id,
     name: "Alexander Wright",
     role: "Principal Cloud Architect",
@@ -62,7 +171,19 @@ export default function CandidateDetailPage() {
         status: "completed",
       },
     ],
-  };
+  });
+
+  // Mostrar loading mientras se carga el candidato
+  if (!candidate) {
+    return (
+      <div className="text-slate-900 dark:text-slate-100 min-h-screen pt-20 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[var(--ntt-blue)] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-slate-500">Loading candidate details...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="text-slate-900 dark:text-slate-100 min-h-screen pt-20 selection:bg-blue-100 overflow-x-hidden bg-gradient-radial">
@@ -150,70 +271,6 @@ export default function CandidateDetailPage() {
                   </div>
                 </div>
               </section>
-
-              <section className="glass-panel rounded-[40px] p-10 ai-rationale-gradient border-blue-100/50">
-                <div className="flex items-center gap-4 mb-10">
-                  <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[var(--ntt-blue)] text-2xl">
-                      neurology
-                    </span>
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                      AI Strategic Rationale
-                    </h2>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                      Deep Profile Analysis for Banking Overhaul
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-8">
-                  <div className="prose dark:prose-invert max-w-none">
-                    <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                      {candidate.rationale}
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="p-6 bg-white/50 dark:bg-slate-900/50 rounded-3xl border border-white dark:border-slate-800/50">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-[var(--ntt-blue)] mb-4">
-                        Core Strengths
-                      </h4>
-                      <ul className="space-y-3">
-                        {candidate.strengths.map((strength, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-3 text-sm font-medium text-slate-600 dark:text-slate-400"
-                          >
-                            <span className="material-symbols-outlined text-emerald-500 text-lg">
-                              check_circle
-                            </span>
-                            {strength}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div className="p-6 bg-white/50 dark:bg-slate-900/50 rounded-3xl border border-white dark:border-slate-800/50">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-amber-600 mb-4">
-                        Optimization Areas
-                      </h4>
-                      <ul className="space-y-3">
-                        {candidate.optimizations.map((opt, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-3 text-sm font-medium text-slate-600 dark:text-slate-400"
-                          >
-                            <span className="material-symbols-outlined text-amber-500 text-lg">
-                              trending_up
-                            </span>
-                            {opt}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
               <section className="glass-panel rounded-[40px] p-10 shadow-sm border-slate-200/40">
                 <div className="flex items-center gap-4 mb-10">
                   <div className="w-12 h-12 bg-slate-500/10 rounded-2xl flex items-center justify-center">
@@ -230,51 +287,162 @@ export default function CandidateDetailPage() {
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                  <div className="flex flex-col gap-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--ntt-blue)] border-b border-blue-100 dark:border-blue-900/50 pb-3">
-                      Primary Stack
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {candidate.skills.primary.map((skill) => (
-                        <span
-                          key={skill}
-                          className="skill-tag skill-tag-primary"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 border-b border-emerald-100 dark:border-emerald-900/50 pb-3">
-                      Cloud & DevOps
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {candidate.skills.cloud.map((skill) => (
-                        <span key={skill} className="skill-tag skill-tag-cloud">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-600 border-b border-purple-100 dark:border-purple-900/50 pb-3">
-                      Frameworks
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {candidate.skills.frameworks.map((skill) => (
-                        <span
-                          key={skill}
-                          className="skill-tag skill-tag-framework"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {Object.entries(candidate.skills).map(([category, skills]: [string, any]) => {
+                    // Colores dinámicos según la categoría
+                    const categoryColors: Record<string, { text: string; bg: string; dot: string; dotInactive: string }> = {
+                      'Tech Stack': { text: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-900/20', dot: 'bg-blue-500', dotInactive: 'bg-blue-200 dark:bg-blue-900/40' },
+                      'Cloud': { text: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-900/20', dot: 'bg-emerald-500', dotInactive: 'bg-emerald-200 dark:bg-emerald-900/40' },
+                      'Domain Expertise': { text: 'text-purple-600', bg: 'bg-purple-50 dark:bg-purple-900/20', dot: 'bg-purple-500', dotInactive: 'bg-purple-200 dark:bg-purple-900/40' },
+                      'Security': { text: 'text-red-600', bg: 'bg-red-50 dark:bg-red-900/20', dot: 'bg-red-500', dotInactive: 'bg-red-200 dark:bg-red-900/40' },
+                      'Soft Skills': { text: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-900/20', dot: 'bg-amber-500', dotInactive: 'bg-amber-200 dark:bg-amber-900/40' },
+                      'Other': { text: 'text-slate-600', bg: 'bg-slate-50 dark:bg-slate-900/20', dot: 'bg-slate-500', dotInactive: 'bg-slate-200 dark:bg-slate-900/40' },
+                    };
+
+                    const colors = categoryColors[category] || categoryColors['Other'];
+
+                    return (
+                      <div key={category} className="space-y-3">
+                        <h4 className={`text-[9px] font-black uppercase tracking-[0.2em] ${colors.text} flex items-center gap-1.5`}>
+                          <span className={`w-1 h-1 rounded-full ${colors.dot}`}></span>
+                          {category}
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {Array.isArray(skills) ? skills.map((skill: any) => {
+                            const skillName = typeof skill === 'string' ? skill : skill.name;
+                            const skillLevel = typeof skill === 'object' ? skill.level : 1;
+
+                            return (
+                              <span
+                                key={skillName}
+                                className={`${colors.bg} ${colors.text} px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-2 border border-transparent hover:border-current/20 transition-all`}
+                              >
+                                <span>{skillName}</span>
+                                <span className="flex items-center gap-0.5">
+                                  {[1, 2, 3, 4, 5].map((dot) => (
+                                    <span
+                                      key={dot}
+                                      className={`w-1 h-1 rounded-full ${dot <= skillLevel ? colors.dot : colors.dotInactive}`}
+                                    />
+                                  ))}
+                                </span>
+                              </span>
+                            );
+                          }) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
+              {showAIAnalysis ? (
+                <section className="glass-panel rounded-[40px] p-10 ai-rationale-gradient border-blue-100/50">
+                  <div className="flex items-center gap-4 mb-10">
+                    <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[var(--ntt-blue)] text-2xl">
+                        neurology
+                      </span>
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                        AI Strategic Rationale
+                      </h2>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                        Deep Profile Analysis
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-8">
+                    <div className="prose dark:prose-invert max-w-none">
+                      <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                        {candidate.rationale}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="p-6 bg-white/50 dark:bg-slate-900/50 rounded-3xl border border-white dark:border-slate-800/50">
+                        <h4 className="text-xs font-black uppercase tracking-wider text-[var(--ntt-blue)] mb-4">
+                          Core Strengths
+                        </h4>
+                        <ul className="space-y-3">
+                          {candidate.strengths?.map((strength: string, i: number) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-3 text-sm font-medium text-slate-600 dark:text-slate-400"
+                            >
+                              <span className="material-symbols-outlined text-emerald-500 text-lg">
+                                check_circle
+                              </span>
+                              {strength}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="p-6 bg-white/50 dark:bg-slate-900/50 rounded-3xl border border-white dark:border-slate-800/50">
+                        <h4 className="text-xs font-black uppercase tracking-wider text-amber-600 mb-4">
+                          Optimization Areas
+                        </h4>
+                        <ul className="space-y-3">
+                          {candidate.optimizations?.map((opt: string, i: number) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-3 text-sm font-medium text-slate-600 dark:text-slate-400"
+                            >
+                              <span className="material-symbols-outlined text-amber-500 text-lg">
+                                trending_up
+                              </span>
+                              {opt}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              ) : (
+                <section className="glass-panel rounded-[40px] p-10 border-blue-100/50">
+                  <div className="flex flex-col items-center justify-center py-12 gap-6">
+                    <div className="w-20 h-20 bg-blue-500/10 rounded-3xl flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[var(--ntt-blue)] text-4xl">
+                        neurology
+                      </span>
+                    </div>
+                    <div className="text-center max-w-md">
+                      <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">
+                        AI Strategic Analysis
+                      </h3>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        Generate an AI-powered analysis to understand why this candidate is a strong match for your requirements.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setIsGeneratingAI(true);
+                        // Simulate AI generation (replace with actual API call)
+                        setTimeout(() => {
+                          setShowAIAnalysis(true);
+                          setIsGeneratingAI(false);
+                        }, 2000);
+                      }}
+                      disabled={isGeneratingAI}
+                      className="ai-button-gradient px-8 py-4 rounded-2xl flex items-center gap-3 shadow-lg shadow-blue-500/30 hover:scale-[1.03] hover:shadow-xl hover:shadow-blue-500/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isGeneratingAI ? (
+                        <>
+                          <div className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
+                          <span className="text-sm font-bold text-white">Generating Analysis...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="material-symbols-outlined text-xl text-white">
+                            auto_awesome
+                          </span>
+                          <span className="text-sm font-bold text-white">Generate AI Analysis</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </section>
+              )}
             </div>
 
             <div className="lg:w-[45%] flex flex-col">
@@ -403,7 +571,7 @@ export default function CandidateDetailPage() {
                 </span>
                 Request Interview
               </button>
-            </div> 
+            </div>
           </div>
         </div>
 

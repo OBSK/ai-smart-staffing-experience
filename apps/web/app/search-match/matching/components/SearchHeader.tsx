@@ -3,11 +3,21 @@
 type SearchHeaderProps = {
   contextTitle: string;
   skills: string[];
-  level: string;
+  level: number;
   minYearsExperience: number;
   onRefineClick: () => void;
   getSkillDisplayName: (skill: string) => string;
-  getSkillLevel?: (skill: string) => number;
+};
+
+const getLevelLabel = (level: number): string => {
+  const labels: Record<number, string> = {
+    1: "Junior",
+    2: "Mid",
+    3: "Senior",
+    4: "Expert",
+    5: "Master",
+  };
+  return labels[level] || "Mid";
 };
 
 export default function SearchHeader({
@@ -17,7 +27,6 @@ export default function SearchHeader({
   minYearsExperience,
   onRefineClick,
   getSkillDisplayName,
-  getSkillLevel,
 }: SearchHeaderProps) {
   return (
     <div className="sticky top-16 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 border-b border-slate-200 dark:border-slate-800/50 z-40">
@@ -41,11 +50,9 @@ export default function SearchHeader({
                 <span className="text-[10px] font-bold text-[var(--ntt-blue)] dark:text-blue-300 uppercase">
                   {getSkillDisplayName(skill)}
                 </span>
-                {getSkillLevel && (
-                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400">
-                    L{getSkillLevel(skill)}
-                  </span>
-                )}
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400">
+                  {getLevelLabel(level)}
+                </span>
               </div>
             ))}
             <button
@@ -59,12 +66,6 @@ export default function SearchHeader({
                 Refine
               </span>
             </button>
-          </div>
-        </div>
-        <div className="hidden md:flex items-center gap-4">
-          <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full border border-emerald-100 dark:border-emerald-800/30">
-            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-            LIVE AI ANALYSIS
           </div>
         </div>
       </div>

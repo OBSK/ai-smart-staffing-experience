@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Availability = "Immediate" | "2 Weeks";
 
 type AvailabilityCardProps = {
   availability: Availability;
   candidateId: string;
+  candidateData?: any; // Datos completos del candidato
   onScheduleClick: () => void;
 };
 
@@ -25,20 +27,31 @@ const availabilityLabelClassMap: Record<Availability, string> = {
 export default function AvailabilityCard({
   availability,
   candidateId,
+  candidateData,
   onScheduleClick,
 }: AvailabilityCardProps) {
+  const router = useRouter();
+
+  const handleFullDetailClick = () => {
+    if (candidateData) {
+      // Guardar el candidato en sessionStorage
+      sessionStorage.setItem(`candidate_${candidateId}`, JSON.stringify(candidateData));
+    }
+    router.push(`/search-match/candidate/${candidateId}`);
+  };
+
   return (
     <div
-      className={`p-6 border rounded-[28px] ${availabilityCardClassMap[availability]}`}
+      className={`p-6 border rounded-[28px] ${availabilityCardClassMap.Immediate}`}
     >
       <div className="flex items-center justify-between mb-4">
         <h5 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-600 dark:text-slate-300">
           Availability
         </h5>
         <span
-          className={`text-[10px] font-bold px-2 py-0.5 rounded ${availabilityLabelClassMap[availability]}`}
+          className={`text-[10px] font-bold px-2 py-0.5 rounded ${availabilityLabelClassMap.Immediate}`}
         >
-          {availability}
+          Immediate
         </span>
       </div>
       <div className="flex flex-col gap-2.5">
@@ -48,11 +61,12 @@ export default function AvailabilityCard({
         >
           Schedule Interview
         </button>
-        <Link href={`/search-match/candidate/${candidateId}`}>
-          <button className="w-full py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs hover:bg-slate-50 transition-all">
-            Full Dossier
-          </button>
-        </Link>
+        <button
+          onClick={handleFullDetailClick}
+          className="w-full py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs hover:bg-slate-50 transition-all"
+        >
+          Full Detail
+        </button>
       </div>
     </div>
   );

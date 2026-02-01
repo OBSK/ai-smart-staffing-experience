@@ -7,6 +7,20 @@ interface MatchScoreResult {
 }
 
 /**
+ * Normaliza el nombre de una skill:
+ * - Convierte a minúsculas
+ * - Elimina signos de puntuación
+ * - Convierte espacios a guiones bajos
+ */
+const normalizeSkillName = (name: string): string => {
+  return String(name)
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '') // Eliminar puntuación
+    .replace(/\s+/g, '_') // Convertir espacios a _
+    .trim();
+};
+
+/**
  * Calcula el multiplicador para el nivel de una skill usando una curva no lineal.
  * Los niveles altos (4-5) tienen valores muy similares, mientras que los niveles bajos
  * decaen más rápidamente.
@@ -39,7 +53,7 @@ export function calculateMatchScore(
 
   if (requiredSkills && requiredSkills.length > 0) {
     requiredSkills.forEach((reqSkill) => {
-      const reqName = String(reqSkill.name).toLowerCase();
+      const reqName = normalizeSkillName(reqSkill.name);
       const reqLevel = reqSkill.level || 3;
       const reqWeight = (reqSkill as any).weight || 50;
       const isAgnostic = (reqSkill as any).agnostic || false;
@@ -49,26 +63,26 @@ export function calculateMatchScore(
       let employeeSkill = null;
 
       if (isAgnostic) {
-        employeeSkill = (employee.skills?.customSkills || []).find(
-          (cs: { name: string; category: string; level: number }) =>
-            String(cs.category || "").toLowerCase() === reqName
+        employeeSkill = (employee.skills || []).find(
+          (skill: { name: string; category: string; level: number }) =>
+            normalizeSkillName(skill.category || "") === reqName
         );
       } else {
         // Buscar por nombre de skill o por cualquiera de sus aliases
         const aliases = (reqSkill as any).aliases || [];
-        const allSearchTerms = [reqName, ...aliases.map((a: string) => String(a).toLowerCase())];
+        const allSearchTerms = [reqName, ...aliases.map((a: string) => normalizeSkillName(a))];
 
         const hasInSkillNames = (employee.skillNames || []).some(
-          (sn: string) => allSearchTerms.includes(String(sn).toLowerCase())
+          (sn: string) => allSearchTerms.includes(normalizeSkillName(sn))
         );
 
         if (hasInSkillNames) {
-          // Buscar la skill en customSkills por nombre o alias
+          // Buscar la skill en skills por nombre o alias
           employeeSkill =
-            (employee.skills?.customSkills || []).find(
-              (cs: { name: string; category: string; level: number }) =>
-                allSearchTerms.includes(String(cs.name).toLowerCase())
-            ) || { name: reqName, level: 3, category: "" };
+            (employee.skills || []).find(
+              (skill: { name: string; category: string; level: number }) =>
+                allSearchTerms.includes(normalizeSkillName(skill.name))
+            ) || { name: reqSkill.name, level: 3, category: "" };
         }
       }
 
@@ -85,9 +99,9 @@ export function calculateMatchScore(
       }
     });
   } else {
-    const normalizedSkills = resolvedSkills.map((skill) => skill.toLowerCase());
+    const normalizedSkills = resolvedSkills.map((skill) => normalizeSkillName(skill));
     const customSkillNames =
-      employee.skillNames?.map((skill: string) => skill.toLowerCase()) ?? [];
+      employee.skillNames?.map((skill: string) => normalizeSkillName(skill)) ?? [];
     const matchedSkills = normalizedSkills.filter((skill) =>
       customSkillNames.includes(skill)
     );
