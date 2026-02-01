@@ -14,19 +14,25 @@ export function buildCandidateSkills(
     if (!skillMap.has(name)) {
       skillMap.set(name, {
         name,
-        level: cs.level || 4,
+        level: cs.level || 1,
         category: cat || "Tech Stack",
       });
     }
   });
 
   // Añadir skillNames que no estén ya presentes
+  // Intentar buscar el nivel en customSkills primero
   (employee.skillNames || []).forEach((sn) => {
     const name = String(sn).toLowerCase();
     if (!skillMap.has(name)) {
+      // Buscar si existe en customSkills para obtener el nivel correcto
+      const customSkill = (employee.skills?.customSkills || []).find(
+        (cs) => String(cs.name).toLowerCase() === name
+      );
+
       skillMap.set(name, {
         name,
-        level: 4,
+        level: customSkill?.level || 1,
         category: "Tech Stack",
       });
     }

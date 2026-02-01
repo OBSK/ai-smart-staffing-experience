@@ -118,7 +118,7 @@ export default function InputStep({
         textareaRef.current.style.paddingBottom = "";
       }
     }
-  }, [requirement]); 
+  }, [requirement]);
 
   const handleSuggestionClick = (topic: string) => {
     setRequirement(topic);
@@ -195,7 +195,7 @@ export default function InputStep({
               >
                 <span className="material-symbols-outlined text-2xl">attach_file</span>
               </motion.button>
-            </div> 
+            </div>
 
             <div className="flex-1">
               <textarea
@@ -419,12 +419,6 @@ export default function InputStep({
           <span className="material-symbols-outlined text-sm text-slate-400">memory</span>
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
             AI-Native Engine
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-sm text-slate-400">bolt</span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-            Instant Matching
           </span>
         </div>
       </motion.div>

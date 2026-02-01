@@ -35,19 +35,6 @@ export default function CandidateCard({
                 className="w-28 h-28 rounded-3xl object-cover shadow-2xl ring-4 ring-white dark:ring-slate-800"
                 src={candidate.image}
               />
-              {candidate.verified ? (
-                <div className="absolute -bottom-1 -right-1 bg-emerald-500 w-8 h-8 rounded-xl border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-lg">
-                  <span className="material-symbols-outlined text-white text-base font-bold">
-                    verified
-                  </span>
-                </div>
-              ) : (
-                <div className="absolute -bottom-1 -right-1 bg-amber-400 w-8 h-8 rounded-xl border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-lg">
-                  <span className="material-symbols-outlined text-white text-base font-bold">
-                    bolt
-                  </span>
-                </div>
-              )}
             </div>
             <div className="pt-1">
               <div className="flex items-center gap-3 mb-1">

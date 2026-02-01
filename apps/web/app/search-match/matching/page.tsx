@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   collection,
   getDocs,
@@ -16,18 +15,10 @@ import { db } from "../../../lib/firebase";
 import RefineSkillsModal, { Skill } from "./components/RefineSkillsModal";
 import type { Employee, Candidate, QueryFilters } from "./types";
 import { mapEmployeeToCandidate } from "./utils/mapEmployeeToCandidate";
+import { calculateMatchScore } from "./utils/calculateMatchScore";
 import SearchHeader from "./components/SearchHeader";
 import SearchInput from "./components/SearchInput";
 import CandidateCard from "./components/CandidateCard";
-
-const defaultSkills: string[] = [];
-
-type MatchingPageProps = {
-  skills?: string[];
-  level?: string;
-  minYearsExperience?: number;
-  contextTitle?: string;
-};
 
 async function fetchEmployeesBySkillsAndExperience(
   firestore: Firestore,
@@ -35,65 +26,76 @@ async function fetchEmployeesBySkillsAndExperience(
 ) {
   const employeesRef = collection(firestore, "employees");
 
-  // Separar skills normales de categorías (desde sessionStorage sabemos cuáles son agnostic)
+  // Obtener skills requeridas para calcular el score
   const storedSkills = sessionStorage.getItem("discoveredSkills");
-  let normalSkills: string[] = [];
-  let categorySkills: string[] = [];
+  let requiredSkills: Skill[] = [];
 
   if (storedSkills) {
     try {
-      const parsedSkills = JSON.parse(storedSkills);
-      console.log(parsedSkills)
-      normalSkills = parsedSkills
-        .filter((s: any) => !s.agnostic)
-        .map((s: any) => String(s.name).toLowerCase());
-      categorySkills = parsedSkills
-        .filter((s: any) => s.agnostic)
-        .map((s: any) => String(s.category || s.name).toLowerCase());
+      requiredSkills = JSON.parse(storedSkills);
+      console.log("Required skills for scoring:", requiredSkills);
     } catch (e) {
-      // Si falla el parsing, usar las skills que vienen por parámetro
-      normalSkills = skills.map((s) => s.toLowerCase());
+      console.error("Failed to parse required skills:", e);
     }
-  } else {
-    // No hay discoveredSkills guardadas: considerar todas las skills como normales
-    normalSkills = skills.map((s) => s.toLowerCase());
   }
 
-  // Normalize inputs
-  normalSkills = normalSkills.map((s) => s.toLowerCase()).filter(Boolean);
-  categorySkills = categorySkills.map((s) => s.toLowerCase()).filter(Boolean);
-
-  console.log("Normal Skills:", normalSkills);
-  console.log("Category Skills:", categorySkills);
-
-  // 1) Hacer UNA consulta para obtener IDs y campos minimalistas
-  // Nota: se asume que el dataset no es tan grande o que el usuario quiere esta estrategia
+  // 1) Obtener TODOS los empleados con campos mínimos para calcular el score
   const minimalSnapshot = await getDocs(query(employeesRef));
 
-  const matchedIds: string[] = [];
+  // 2) Calcular score para cada empleado sin traer datos completos
+  const employeesWithScores: Array<{ id: string; score: number }> = [];
 
   minimalSnapshot.forEach((docSnap) => {
     const data = docSnap.data() as any;
-    const employeeNames: string[] = (data.skillNames || []).map((n: string) => String(n).toLowerCase());
+    const employeeId = docSnap.id;
 
-    const employeeCategories: string[] = ((data.skills && data.skills.customSkills) || []).map((c: any) => String(c.category || c.name).toLowerCase());
+    // Crear un objeto Employee mínimo para calcular el score
+    const minimalEmployee: Employee = {
+      id: employeeId,
+      skillNames: data.skillNames || [],
+      skills: data.skills || { customSkills: [] },
+      name: data.name || data.fullName || "",
+      profileImage: data.profileImage || data.avatarUrl || "",
+      location: data.location || {},
+      role: data.role || "",
+      yearsExperience: data.yearsExperience || 0,
+      availability: data.availability || "",
+      assignment: data.assignment || { assigned: false, client: null },
+    };
 
-    const hasNameMatch = normalSkills.length > 0 ? normalSkills.some((s) => employeeNames.includes(s)) : false;
-    const hasCategoryMatch = categorySkills.length > 0 ? categorySkills.some((c) => employeeCategories.includes(c)) : false;
+    // Calcular score usando la función existente
+    const { matchScore } = calculateMatchScore(
+      minimalEmployee,
+      requiredSkills,
+      skills
+    );
 
-    if (hasNameMatch || hasCategoryMatch) {
-      matchedIds.push(docSnap.id);
-    }
+    employeesWithScores.push({
+      id: employeeId,
+      score: matchScore,
+    });
   });
 
-  if (matchedIds.length === 0) return [];
+  // 3) Filtrar solo los que tengan score > 35%
+  const filteredIds = employeesWithScores
+    .filter((emp) => emp.score > 35)
+    .map((emp) => emp.id);
 
-  // 2) Traer los documentos completos por chunks usando where(documentId(), 'in', idsChunk)
+  console.log(
+    `Filtered ${filteredIds.length} employees with score > 35% from ${employeesWithScores.length} total`
+  );
+
+  if (filteredIds.length === 0) {
+    console.log("No employees with score > 35% found");
+    return [];
+  }
+
+  // 4) Traer los documentos completos solo para los filtrados
   const chunkSize = 10; // Firestore 'in' supports up to 10
   const finalEmployees: Employee[] = [];
 
-  for (let i = 0; i < matchedIds.length; i += chunkSize) {
-    const chunkIds = matchedIds.slice(i, i + chunkSize);
+  for (let i = 0; i < filteredIds.length; i += chunkSize) {
+    const chunkIds = filteredIds.slice(i, i + chunkSize);
     const q = query(employeesRef, where(documentId(), "in", chunkIds));
     const snap = await getDocs(q);
     snap.forEach((docSnap) => {
@@ -105,13 +107,7 @@ async function fetchEmployeesBySkillsAndExperience(
   return finalEmployees;
 }
 
-export default function MatchingPage({
-  skills = defaultSkills,
-  level = "Senior",
-  minYearsExperience = 5,
-  contextTitle = "Matching Context",
-}: MatchingPageProps) {
-  const searchParams = useSearchParams();
+export default function MatchingPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isRefineModalOpen, setIsRefineModalOpen] = useState(false);
   const [activeCandidateId, setActiveCandidateId] = useState<string | null>(
@@ -120,29 +116,12 @@ export default function MatchingPage({
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const skillsFromQuery = searchParams.get("skills");
-  const levelFromQuery = searchParams.get("level");
-  const minYearsFromQuery = searchParams.get("minYearsExperience");
-  const contextTitleFromQuery = searchParams.get("contextTitle");
-  const resolvedSkills = useMemo(() => {
-    if (!skillsFromQuery) return skills;
-    return skillsFromQuery
-      .split(",")
-      .map((skill) => skill.trim())
-      .filter(Boolean);
-  }, [skillsFromQuery, skills]);
-  const resolvedLevel = useMemo(
-    () => levelFromQuery ?? level,
-    [levelFromQuery, level],
-  );
-  const resolvedMinYearsExperience = useMemo(() => {
-    const parsedMinYears = Number(minYearsFromQuery);
-    return Number.isFinite(parsedMinYears) ? parsedMinYears : minYearsExperience;
-  }, [minYearsFromQuery, minYearsExperience]);
-  const resolvedContextTitle = useMemo(
-    () => contextTitleFromQuery ?? contextTitle,
-    [contextTitleFromQuery, contextTitle],
-  );
+
+  // Default values (will be overridden by sessionStorage if available)
+  const [resolvedSkills, setResolvedSkills] = useState<string[]>([]);
+  const [resolvedLevel] = useState("Senior");
+  const [resolvedMinYearsExperience] = useState(5);
+  const [resolvedContextTitle] = useState("Matching Context");
 
   // Skills requeridas por el proyecto (con matching AI)
   const [requiredSkills, setRequiredSkills] = useState<Skill[]>([]);
@@ -154,8 +133,16 @@ export default function MatchingPage({
       try {
         const parsedSkills = JSON.parse(storedSkills);
         setRequiredSkills(parsedSkills);
+
+        // Extract skill names for the search query
+        const skillNames = parsedSkills.map((s: any) => {
+          const isAgnostic = s.agnostic === true || s.agnostic === 'true';
+          return isAgnostic ? s.category : s.name;
+        });
+        setResolvedSkills(skillNames);
+
         // Clear after loading to avoid stale data
-        // localStorage.removeItem("discoveredSkills");
+        // sessionStorage.removeItem("discoveredSkills");
       } catch (error) {
         console.error("Failed to parse discovered skills:", error);
       }
@@ -219,12 +206,23 @@ export default function MatchingPage({
   };
 
   // Verificar si una skill del candidato hace match con las skills requeridas o con los tags de búsqueda
+  // Si el candidato tiene un alias (ej: "ReactJS"), esto debe contar como match de la skill principal (ej: "React")
   const isSkillMatched = (skillName: string): boolean => {
     const name = skillName.toLowerCase();
 
     // Primero: comparar con las skills seleccionadas (desde el modal / sessionStorage)
     if (requiredSkills && requiredSkills.length > 0) {
-      if (requiredSkills.some((reqSkill) => String(reqSkill.name).toLowerCase() === name)) return true;
+      for (const reqSkill of requiredSkills) {
+        // Comparar con el nombre de la skill principal
+        if (String(reqSkill.name).toLowerCase() === name) return true;
+
+        // Si la skill del candidato es un alias de esta skill requerida, también es match
+        if ((reqSkill as any).aliases && Array.isArray((reqSkill as any).aliases)) {
+          if ((reqSkill as any).aliases.some((alias: string) => String(alias).toLowerCase() === name)) {
+            return true;
+          }
+        }
+      }
     }
 
     // Segundo: comparar con los tags que vienen por query (resolvedSkills)
@@ -251,6 +249,17 @@ export default function MatchingPage({
     return skillName;
   };
 
+  // Función helper para obtener el nivel de una skill
+  const getSkillLevel = (skillName: string): number => {
+    if (!requiredSkills || requiredSkills.length === 0) return 1;
+
+    const matchedSkill = requiredSkills.find(
+      (s) => String(s.name).toLowerCase() === String(skillName).toLowerCase()
+    );
+
+    return matchedSkill?.level || 1;
+  };
+
   // Manejar la aplicación de cambios del modal de refine
   const handleApplySkills = (updatedSkills: Skill[]) => {
     setRequiredSkills(updatedSkills);
@@ -267,6 +276,7 @@ export default function MatchingPage({
         minYearsExperience={resolvedMinYearsExperience}
         onRefineClick={() => setIsRefineModalOpen(true)}
         getSkillDisplayName={getSkillDisplayName}
+        getSkillLevel={getSkillLevel}
       />
 
       <main className="w-full flex flex-col relative pt-8">

@@ -7,6 +7,7 @@ type SearchHeaderProps = {
   minYearsExperience: number;
   onRefineClick: () => void;
   getSkillDisplayName: (skill: string) => string;
+  getSkillLevel?: (skill: string) => number;
 };
 
 export default function SearchHeader({
@@ -16,6 +17,7 @@ export default function SearchHeader({
   minYearsExperience,
   onRefineClick,
   getSkillDisplayName,
+  getSkillLevel,
 }: SearchHeaderProps) {
   return (
     <div className="sticky top-16 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 border-b border-slate-200 dark:border-slate-800/50 z-40">
@@ -39,18 +41,13 @@ export default function SearchHeader({
                 <span className="text-[10px] font-bold text-[var(--ntt-blue)] dark:text-blue-300 uppercase">
                   {getSkillDisplayName(skill)}
                 </span>
+                {getSkillLevel && (
+                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400">
+                    L{getSkillLevel(skill)}
+                  </span>
+                )}
               </div>
             ))}
-            <div className="px-3 py-1 bg-indigo-50/80 dark:bg-indigo-900/20 border border-indigo-100/50 dark:border-indigo-800/30 rounded-lg flex items-center gap-2">
-              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 uppercase">
-                Level: {level}
-              </span>
-            </div>
-            <div className="px-3 py-1 bg-emerald-50/80 dark:bg-emerald-900/20 border border-emerald-100/50 dark:border-emerald-800/30 rounded-lg flex items-center gap-2">
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300 uppercase">
-                Min XP: {minYearsExperience} yrs
-              </span>
-            </div>
             <button
               onClick={onRefineClick}
               className="overflow-hidden px-3 py-1 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800 transition-colors group"

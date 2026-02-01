@@ -6,6 +6,28 @@ interface MatchScoreResult {
   matchedSkillsList: string[];
 }
 
+/**
+ * Calcula el multiplicador para el nivel de una skill usando una curva no lineal.
+ * Los niveles altos (4-5) tienen valores muy similares, mientras que los niveles bajos
+ * decaen más rápidamente.
+ *
+ * Level 5: 1.00 (100%)
+ * Level 4: 0.92 (92%)
+ * Level 3: 0.70 (70%)
+ * Level 2: 0.35 (35%)
+ * Level 1: 0.10 (10%)
+ */
+function getLevelMultiplier(level: number): number {
+  const multipliers: Record<number, number> = {
+    5: 1.00,
+    4: 0.92,
+    3: 0.70,
+    2: 0.35,
+    1: 0.10,
+  };
+  return multipliers[level] ?? 0.50; // Default para niveles fuera de rango
+}
+
 export function calculateMatchScore(
   employee: Employee,
   requiredSkills: Skill[],
@@ -32,14 +54,20 @@ export function calculateMatchScore(
             String(cs.category || "").toLowerCase() === reqName
         );
       } else {
+        // Buscar por nombre de skill o por cualquiera de sus aliases
+        const aliases = (reqSkill as any).aliases || [];
+        const allSearchTerms = [reqName, ...aliases.map((a: string) => String(a).toLowerCase())];
+
         const hasInSkillNames = (employee.skillNames || []).some(
-          (sn: string) => String(sn).toLowerCase() === reqName
+          (sn: string) => allSearchTerms.includes(String(sn).toLowerCase())
         );
+
         if (hasInSkillNames) {
+          // Buscar la skill en customSkills por nombre o alias
           employeeSkill =
             (employee.skills?.customSkills || []).find(
               (cs: { name: string; category: string; level: number }) =>
-                String(cs.name).toLowerCase() === reqName
+                allSearchTerms.includes(String(cs.name).toLowerCase())
             ) || { name: reqName, level: 3, category: "" };
         }
       }
@@ -47,7 +75,12 @@ export function calculateMatchScore(
       if (employeeSkill) {
         matchedSkillsList.push(reqName);
         const empLevel = employeeSkill.level || 3;
-        const levelRatio = Math.min(1, empLevel / reqLevel);
+
+        // Usar multiplicadores no lineales para calcular el ratio
+        const empMultiplier = getLevelMultiplier(empLevel);
+        const reqMultiplier = getLevelMultiplier(reqLevel);
+        const levelRatio = Math.min(1, empMultiplier / reqMultiplier);
+
         totalScore += reqWeight * levelRatio;
       }
     });

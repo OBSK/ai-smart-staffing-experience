@@ -17,15 +17,21 @@ app.use(express.json());
 // Inicializar cliente Axet
 const axet = new AxetClient();
 
-// Cache para modelo
-let cachedModel = null;
+// Cache para configuración del modelo
+let modelConfig = null;
+let projectId = null;
 
 async function initializeAxet() {
-  if (cachedModel) {
-    return cachedModel;
-  }
-
   console.log("[Axet] Inicializando configuración...");
+
+  // Validar login al inicio
+  try {
+    await axet.getAccessToken();
+    console.log("[Axet] Autenticación validada exitosamente");
+  } catch (error) {
+    console.error("[Axet] Error en autenticación inicial:", error.message);
+    throw error;
+  }
 
   // Obtener proyectos
   const projects = await axet.listProjects();
@@ -35,39 +41,48 @@ async function initializeAxet() {
   }
 
   const project = projects[0];
+  projectId = project.id;
   console.log(`[Axet] Usando proyecto: ${project.displayName} (${project.id})`);
 
-  // Obtener configuración del modelo directamente como en generateKeys.js
-  const config = await axet.getModelConfig(
-    {
-      model: "gpt-4.1",
-      provider: {
-        slug: "openai",
-        client: {
-          slug: "ntt",
-        },
+  // Guardar configuración base del modelo
+  modelConfig = {
+    model: "gpt-5.2-chat-latest",
+    provider: {
+      slug: "openai",
+      client: {
+        slug: "ntt",
       },
     },
-    project.id,
-  );
+  };
 
-  console.log(`[Axet] Usando modelo: ${config.modelId}`);
+  console.log(`[Axet] Configuración del modelo guardada`);
+}
 
-  // Crear instancia de OpenAI con configuración de Axet
+async function getModel() {
+  if (!modelConfig || !projectId) {
+    throw new Error("Axet no ha sido inicializado correctamente");
+  }
+
+  // Validar y refrescar token en cada uso
+  const token = await axet.getAccessToken();
+
+  // Obtener configuración actualizada con token válido
+  const config = await axet.getModelConfig(modelConfig, projectId);
+
+  console.log(`[Axet] Token validado y modelo configurado: ${config.modelId}`);
+
+  // Crear instancia de OpenAI con configuración actualizada
   const openai = createOpenAI({
     baseURL: config.baseURL,
     apiKey: config.apiKey,
     headers: config.headers,
   });
 
-  // Cachear el modelo configurado
-  cachedModel = openai(config.modelId);
-
-  return cachedModel;
+  return openai(config.modelId);
 }
 
-// Inicializar Axet y obtener el modelo
-const modelPromise = initializeAxet();
+// Inicializar Axet al inicio
+const initPromise = initializeAxet();
 
 // Función para limpiar bloques <thinking>...</thinking>
 function cleanThinkingBlocks(text) {
@@ -86,7 +101,11 @@ app.post("/llm", async (req, res) => {
       });
     }
 
-    const model = await modelPromise;
+    // Esperar a que se complete la inicialización
+    await initPromise;
+
+    // Obtener modelo con token validado y refrescado
+    const model = await getModel();
 
     // Usar AI SDK para generar la respuesta (sin streaming, como en generateKeys.js)
     const { text } = await generateText({

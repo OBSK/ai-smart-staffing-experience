@@ -95,18 +95,7 @@ export default function DiscoveryPage() {
 
           // Navigate to matching page with generated skills
           setTimeout(() => {
-            // Para skills agnostic, usar categoría; para otras, usar name
-            const skillNames = detectedSkills.map(s => {
-              const isAgnostic = s.agnostic === true || s.agnostic === 'true';
-              return isAgnostic ? s.category : s.name;
-            });
-            const params = new URLSearchParams();
-            params.set("skills", skillNames.join(","));
-            params.set("level", "Senior"); // Podrías extraer esto del análisis de IA también
-            params.set("minYearsExperience", "5");
-            params.set("contextTitle", requirement.substring(0, 50));
-
-            // Store skills with weight conversion in sessionStorage for matching page
+            // Store skills with weight in sessionStorage for matching page
             const skillsWithWeight = detectedSkills.map(s => {
               const isAgnostic = s.agnostic === true || s.agnostic === 'true';
               return {
@@ -114,12 +103,12 @@ export default function DiscoveryPage() {
                 level: s.target_level,
                 category: s.category,
                 agnostic: isAgnostic,
-                weight: s.importance_score * 20 // Convert 1-5 to 0-100
+                weight: s.importance_score // Now 1-100 scale
               };
             });
             sessionStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
 
-            router.push(`/search-match/matching?${params.toString()}`);
+            router.push('/search-match/matching');
           }, 3000);
         } else {
           console.error("No questions or skills detected in response");
@@ -194,18 +183,7 @@ export default function DiscoveryPage() {
 
           // Navigate to matching page with generated skills
           setTimeout(() => {
-            // Para skills agnostic, usar categoría; para otras, usar name
-            const skillNames = detectedSkills.map(s => {
-              const isAgnostic = s.agnostic === true || s.agnostic === 'true';
-              return isAgnostic ? s.category : s.name;
-            });
-            const params = new URLSearchParams();
-            params.set("skills", skillNames.join(","));
-            params.set("level", "Senior"); // Podrías extraer esto del análisis de IA también
-            params.set("minYearsExperience", "5");
-            params.set("contextTitle", requirement.substring(0, 50));
-
-            // Store skills with weight conversion in sessionStorage for matching page
+            // Store skills with weight in sessionStorage for matching page
             const skillsWithWeight = detectedSkills.map(s => {
               const isAgnostic = s.agnostic === true || s.agnostic === 'true';
               return {
@@ -213,12 +191,12 @@ export default function DiscoveryPage() {
                 level: s.target_level,
                 category: s.category,
                 agnostic: isAgnostic,
-                weight: s.importance_score * 20 // Convert 1-5 to 0-100
+                weight: s.importance_score // Now 1-100 scale
               };
             });
             sessionStorage.setItem("discoveredSkills", JSON.stringify(skillsWithWeight));
 
-            router.push(`/search-match/matching?${params.toString()}`);
+            router.push('/search-match/matching');
           }, 3000);
         } else {
           console.error("No skills detected in final response");
