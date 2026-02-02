@@ -340,55 +340,52 @@ export default function MatchingPage() {
                 {[1, 2, 3].map((index) => (
                   <div
                     key={index}
-                    className="glass-panel rounded-[40px] overflow-hidden border-white/40 shadow-xl animate-pulse"
+                    className="glass-panel rounded-[32px] overflow-hidden border-white/40 shadow-sm animate-pulse"
                   >
-                    <div className="p-10">
-                      <div className="flex flex-col lg:flex-row justify-between items-start gap-8 mb-10">
-                        <div className="flex gap-8 flex-1">
-                          {/* Avatar skeleton */}
-                          <div className="w-28 h-28 rounded-3xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                    <div className="p-8">
+                      <div className="flex items-center justify-between gap-8">
+                        <div className="flex items-center gap-6 flex-1">
+                          {/* Avatar with badge skeleton */}
+                          <div className="relative shrink-0">
+                            <div className="w-20 h-20 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+                            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg bg-slate-300 dark:bg-slate-700" />
+                          </div>
 
-                          <div className="pt-1 flex-1">
-                            {/* Name skeleton */}
-                            <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded-lg mb-3" />
+                          <div className="flex flex-col gap-1.5 flex-1">
+                            {/* Name and badge skeleton */}
+                            <div className="flex items-center gap-3">
+                              <div className="h-6 w-48 bg-slate-200 dark:bg-slate-800 rounded-lg" />
+                              <div className="h-4 w-20 bg-slate-200 dark:bg-slate-800 rounded-md" />
+                            </div>
                             {/* Role skeleton */}
-                            <div className="h-5 w-32 bg-slate-200 dark:bg-slate-800 rounded-lg mb-4" />
+                            <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded-lg" />
                             {/* Skills skeleton */}
-                            <div className="flex flex-wrap gap-2 mb-4">
-                              {[1, 2, 3, 4, 5].map((i) => (
+                            <div className="flex flex-wrap gap-2 mt-1">
+                              {[1, 2, 3, 4, 5, 6].map((i) => (
                                 <div
                                   key={i}
-                                  className="h-8 w-24 bg-slate-200 dark:bg-slate-800 rounded-lg"
+                                  className="h-6 w-24 bg-slate-200 dark:bg-slate-800 rounded-lg"
                                 />
                               ))}
-                            </div>
-                            {/* Meta info skeleton */}
-                            <div className="flex gap-6">
-                              <div className="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded" />
-                              <div className="h-4 w-20 bg-slate-200 dark:bg-slate-800 rounded" />
-                              <div className="h-4 w-28 bg-slate-200 dark:bg-slate-800 rounded" />
                             </div>
                           </div>
                         </div>
 
-                        {/* Match score skeleton */}
-                        <div className="inline-flex flex-col items-center p-5 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-slate-100 dark:border-slate-800">
-                          <div className="w-20 h-16 bg-slate-200 dark:bg-slate-800 rounded-lg mb-2" />
-                          <div className="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded" />
-                        </div>
-                      </div>
+                        <div className="flex items-center gap-10">
+                          {/* Match score skeleton */}
+                          <div className="text-center">
+                            <div className="h-8 w-16 bg-slate-200 dark:bg-slate-800 rounded-lg mb-1" />
+                            <div className="h-3 w-12 bg-slate-200 dark:bg-slate-800 rounded" />
+                          </div>
 
-                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                        {/* Left column skeleton */}
-                        <div className="lg:col-span-8 space-y-6">
-                          <div className="h-32 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
-                          <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
-                        </div>
+                          {/* Why button skeleton */}
+                          <div className="h-12 w-48 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
 
-                        {/* Right column skeleton */}
-                        <div className="lg:col-span-4 space-y-6">
-                          <div className="h-40 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
-                          <div className="h-32 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
+                          {/* Action buttons skeleton */}
+                          <div className="flex flex-col gap-2">
+                            <div className="h-9 w-24 bg-slate-200 dark:bg-slate-800 rounded-xl" />
+                            <div className="h-9 w-24 bg-slate-200 dark:bg-slate-800 rounded-xl" />
+                          </div>
                         </div>
                       </div>
                     </div>

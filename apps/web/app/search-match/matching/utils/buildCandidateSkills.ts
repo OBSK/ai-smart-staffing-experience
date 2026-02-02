@@ -27,9 +27,10 @@ export function buildCandidateSkills(
     const normalizedName = normalizeSkillName(skill.name);
     const originalName = String(skill.name).trim();
     const originalCategory = String(skill.category || "Tech Stack").trim(); // NO convertir a minúsculas
+    const skillLevel = Number(skill.level) || 1; // Asegurar que sea número
 
     skillsMap.set(normalizedName, {
-      level: skill.level || 1,
+      level: skillLevel,
       category: originalCategory, // Mantener el formato original
       originalName,
     });
@@ -39,7 +40,7 @@ export function buildCandidateSkills(
   skillsMap.forEach((value, normalizedName) => {
     skillMap.set(normalizedName, {
       name: value.originalName, // Usar el nombre original para mostrar
-      level: value.level,
+      level: Number(value.level) || 1, // Asegurar que sea número
       category: value.category || "Tech Stack",
     });
   });
@@ -55,7 +56,7 @@ export function buildCandidateSkills(
 
       skillMap.set(normalizedName, {
         name: originalName, // Usar el nombre original para mostrar
-        level: skillData?.level || 1,
+        level: Number(skillData?.level) || 1, // Asegurar que sea número
         category: skillData?.category || "Tech Stack",
       });
     }

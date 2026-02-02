@@ -10,7 +10,14 @@ type Developer = {
   image: string;
   project: string;
   engagement: string;
-  phase: string;
+};
+
+type Question = {
+  id: number;
+  question: string;
+  placeholder: string;
+  quickResponses?: string[];
+  type: "rating" | "text" | "multiple-choice";
 };
 
 const developersData: Record<string, Developer> = {
@@ -22,28 +29,50 @@ const developersData: Record<string, Developer> = {
       "https://lh3.googleusercontent.com/aida-public/AB6AXuBqEbTmbn0ITwMVtuTopVgoNdPKk7V-qzVftj1fwZCm60aF8ddyLqAOx8xtkMh_kIceTpmMRmxEd2oEO90QBqgXGWm6OaQj_pOtqX8B88ZHaI_9Z6FDEok3TrglKpjg50Sog9gGbF1W2Wyk93O5Zsnw7lX2bvf0cIkl3odnSMjoFmgzsulZHiMCipqkIfwVDJze1oDjfNhea-t8-luRlwxhl-ULH_T1K_O6ZqK6rt-jpnkjLw7Trcxh0RpegWB3Bgi4JpWMFzQPw2M",
     project: "Banking Infra",
     engagement: "6 Months",
-    phase: "2 of 5",
   },
-  "elena-rodriguez": {
-    id: "elena-rodriguez",
-    name: "Elena Rodriguez",
-    role: "Lead Systems Architect",
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAneh6vvaWliYMsjTcAJ29pJKiA70x5I5CEyHqhFgKZUO1Ryfr8YOhuYefdLuglcvEnnYwGTarphdO-nYk4SP5U9h2mMYYpa8kA74z8Y_63bskwftAxGTC42vHZqA1DeGwMQV_KyAIwazdXB4HKque4akg7tUsZ3uqqis1dwngR76bUmqf4qlecCXV6t2f14y-iLvmlDCRp7sQnZFp_OihlrscHsUYDGByjXyQIaOS4UJPBNmtB__4eJd2VQR5lD5zlzRGms0QpP_s",
-    project: "Banking Infra",
-    engagement: "6 Months",
-    phase: "1 of 5",
+};
+
+const questions: Question[] = [
+  {
+    id: 1,
+    question: "¿Cómo calificarías el desempeño técnico general?",
+    placeholder: "Comparte tus opiniones sobre habilidades técnicas, capacidad de resolución de problemas y calidad del código...",
+    quickResponses: ["Superó Expectativas", "Cumplió Objetivos", "Necesita Mejorar"],
+    type: "rating",
   },
-  "marcus-chen": {
-    id: "marcus-chen",
-    name: "Marcus Chen",
-    role: "Security Compliance Lead",
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuA9c8Tw1T_4OrIFa6z0P6JT3ken0f4RG2ykSCp1rWT1aM141vkzS-8PRXr1FPlI-9Psr4nJwNC1GzZN3vKICdyMJSrUvmMiDDg3Yl-E62Ab2e6hzJgHjtLaCGBFy0h2t4eCDC_BBwKrM1GIwI3EsDpzeKUUgJaz5PaGdtolqklJ9zX2QM9MuRmGQuHbAi6yfZ4zr4HeUJkE5lsSDBLu7VJvtD_OT8ZGqV9txyl17uqAhjrWqJr6v5GvWdgX0DTmOzFPpZg3-mAwysw",
-    project: "Banking Infra",
-    engagement: "6 Months",
-    phase: "1 of 5",
+  {
+    id: 2,
+    question: "¿Qué tan efectiva fue su comunicación con el equipo y los stakeholders?",
+    placeholder: "Describe habilidades de comunicación, claridad y colaboración...",
+    quickResponses: ["Excelente Comunicador", "Buena Comunicación", "Puede Mejorar"],
+    type: "rating",
   },
+  {
+    id: 3,
+    question: "¿Se cumplieron los plazos y compromisos del proyecto de manera consistente?",
+    placeholder: "Comenta sobre confiabilidad, gestión del tiempo y cumplimiento de entregas...",
+    quickResponses: ["Siempre a Tiempo", "Mayormente a Tiempo", "A Menudo Retrasado"],
+    type: "rating",
+  },
+  {
+    id: 4,
+    question: "¿Qué tan bien se adaptó a los cambios de requisitos o desafíos?",
+    placeholder: "Discute flexibilidad, agilidad de aprendizaje y resolución de problemas bajo presión...",
+    quickResponses: ["Muy Adaptable", "Moderadamente Adaptable", "Dificultad con Cambios"],
+    type: "rating",
+  },
+  {
+    id: 5,
+    question: "¿En qué áreas debería enfocarse para su crecimiento profesional?",
+    placeholder: "Proporciona feedback constructivo y sugerencias de mejora...",
+    type: "text",
+  },
+];
+
+type Answer = {
+  rating: number;
+  comment: string;
+  quickResponse?: string;
 };
 
 export default function EvaluateDeveloperPage() {
@@ -52,34 +81,84 @@ export default function EvaluateDeveloperPage() {
   const developerId = params.id as string;
   const developer = developersData[developerId];
 
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, Answer>>({});
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [comment, setComment] = useState("");
+  const [selectedQuickResponse, setSelectedQuickResponse] = useState<string | null>(null);
 
   if (!developer) {
     return (
       <main className="flex-1 flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-            Developer not found
+            Desarrollador no encontrado
           </h1>
           <button
-            onClick={() => router.push("/feedback/project-evaluation")}
+            onClick={() => router.push("/feedback")}
             className="text-[var(--ntt-blue)] hover:underline"
           >
-            Go back to team list
+            Volver
           </button>
         </div>
       </main>
     );
   }
 
-  const handleContinue = () => {
-    router.push("/feedback/processing");
+  const currentQ = questions[currentQuestion];
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+  const handleNext = () => {
+    // Guardar respuesta actual
+    setAnswers({
+      ...answers,
+      [currentQ.id]: {
+        rating,
+        comment,
+        quickResponse: selectedQuickResponse || undefined,
+      },
+    });
+
+    if (currentQuestion < questions.length - 1) {
+      // Ir a la siguiente pregunta
+      setCurrentQuestion(currentQuestion + 1);
+      // Cargar respuesta si existe
+      const nextQuestion = questions[currentQuestion + 1];
+      const savedAnswer = answers[nextQuestion.id];
+      setRating(savedAnswer?.rating || 0);
+      setComment(savedAnswer?.comment || "");
+      setSelectedQuickResponse(savedAnswer?.quickResponse || null);
+    } else {
+      // Completado, ir a processing
+      router.push("/feedback/processing");
+    }
   };
 
-  const handleBack = () => {
-    router.push("/feedback/project-evaluation");
+  const handlePrevious = () => {
+    if (currentQuestion > 0) {
+      // Guardar respuesta actual
+      setAnswers({
+        ...answers,
+        [currentQ.id]: {
+          rating,
+          comment,
+          quickResponse: selectedQuickResponse || undefined,
+        },
+      });
+
+      setCurrentQuestion(currentQuestion - 1);
+      // Cargar respuesta anterior
+      const prevQuestion = questions[currentQuestion - 1];
+      const savedAnswer = answers[prevQuestion.id];
+      setRating(savedAnswer?.rating || 0);
+      setComment(savedAnswer?.comment || "");
+      setSelectedQuickResponse(savedAnswer?.quickResponse || null);
+    }
+  };
+
+  const handleQuickResponse = (response: string) => {
+    setSelectedQuickResponse(response);
   };
 
   return (
@@ -109,34 +188,25 @@ export default function EvaluateDeveloperPage() {
             </div>
             <div className="space-y-4 pt-8 border-t border-slate-100 dark:border-slate-800">
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
-                <span>Project Context</span>
+                <span>Proyecto</span>
                 <span className="text-slate-900 dark:text-white">
                   {developer.project}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
-                <span>Engagement</span>
+                <span>Duración</span>
                 <span className="text-slate-900 dark:text-white">
                   {developer.engagement}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-400">
-                <span>Feedback Phase</span>
+                <span>Pregunta</span>
                 <span className="text-slate-900 dark:text-white italic">
-                  {developer.phase}
+                  {currentQuestion + 1} de {questions.length}
                 </span>
               </div>
             </div>
           </div>
-          <button
-            onClick={handleBack}
-            className="mt-6 w-full py-4 flex items-center justify-center gap-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors text-xs font-black uppercase tracking-widest"
-          >
-            <span className="material-symbols-outlined text-lg">
-              arrow_back
-            </span>
-            Back to Team List
-          </button>
         </div>
       </aside>
 
@@ -150,60 +220,37 @@ export default function EvaluateDeveloperPage() {
                 </span>
               </div>
               <span className="text-xs font-black uppercase tracking-[0.2em] text-[var(--ntt-blue)]">
-                AI Guided Inquiry
+                Pregunta {currentQuestion + 1} de {questions.length}
               </span>
             </div>
             <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white leading-tight mb-8">
-              How did {developer.name.split(" ")[0]} handle the cloud migration
-              challenges during the Q3 sprint?
+              {currentQ.question}
             </h3>
 
-            {/* Rating Section */}
-            <div className="inline-flex items-center p-3 bg-white/40 dark:bg-slate-800/40 rounded-[24px] border border-white/60 dark:border-slate-700/60 shadow-inner backdrop-blur-md mb-8">
-              <div className="flex gap-2 px-4 border-r border-slate-200 dark:border-slate-700 mr-4">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    onClick={() => setRating(star)}
-                    onMouseEnter={() => setHoveredRating(star)}
-                    onMouseLeave={() => setHoveredRating(0)}
-                    className="material-symbols-outlined text-3xl transition-all hover:scale-110"
-                    style={{
-                      color:
-                        star <= (hoveredRating || rating)
-                          ? "#FBBF24"
-                          : "#CBD5E1",
-                    }}
-                  >
-                    star
-                  </button>
-                ))}
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 pr-4">
-                Performance Rating
-              </span>
-            </div>
 
             {/* Quick Response Options */}
-            <div className="mb-8">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 ml-1">
-                Quick Response
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {[
-                  "Exceeded Expectations",
-                  "Met Goals",
-                  "Needs Improvement",
-                ].map((option) => (
-                  <button
-                    key={option}
-                    className="px-6 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-[var(--ntt-blue)] hover:bg-blue-50 dark:hover:bg-blue-900/20 text-slate-600 dark:text-slate-300 text-sm font-semibold transition-all hover:text-[var(--ntt-blue)]"
-                  >
-                    {option}
-                  </button>
-                ))}
+            {currentQ.quickResponses && (
+              <div className="mb-8">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 ml-1">
+                  Respuesta Rápida
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {currentQ.quickResponses.map((option) => (
+                    <button
+                      key={option}
+                      onClick={() => handleQuickResponse(option)}
+                      className={`px-6 py-2.5 rounded-full border transition-all ${
+                        selectedQuickResponse === option
+                          ? "border-[var(--ntt-blue)] bg-blue-50 dark:bg-blue-900/20 text-[var(--ntt-blue)]"
+                          : "border-slate-200 dark:border-slate-700 hover:border-[var(--ntt-blue)] hover:bg-blue-50 dark:hover:bg-blue-900/20 text-slate-600 dark:text-slate-300 hover:text-[var(--ntt-blue)]"
+                      } text-sm font-semibold`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Comment Section */}
@@ -213,7 +260,7 @@ export default function EvaluateDeveloperPage() {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 className="w-full bg-white/20 dark:bg-slate-900/20 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/40 text-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-600 resize-none leading-relaxed transition-all min-h-[160px] outline-none"
-                placeholder="Add detailed comments or context here..."
+                placeholder={currentQ.placeholder}
               />
               <div className="absolute top-4 right-4">
                 <button className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-[var(--ntt-blue)] hover:bg-blue-50 transition-all">
@@ -224,40 +271,32 @@ export default function EvaluateDeveloperPage() {
               </div>
             </div>
 
-            {/* AI Tags */}
-            <div className="py-6 flex flex-wrap gap-3">
-              <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/40 text-[var(--ntt-blue)] border border-blue-100 dark:border-blue-800 rounded-2xl text-xs font-bold">
-                <span className="material-symbols-outlined text-sm">
-                  psychology
-                </span>
-                Problem Solving
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800 rounded-2xl text-xs font-bold">
-                <span className="material-symbols-outlined text-sm">
-                  groups
-                </span>
-                Technical Leadership
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 dark:bg-slate-800/60 text-slate-400 border border-slate-100 dark:border-slate-700 rounded-2xl text-xs font-bold italic">
-                Capturing...
-              </div>
-            </div>
-
             {/* Action Buttons */}
-            <div className="flex items-center justify-between pt-8 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pt-8 mt-8 border-t border-slate-100 dark:border-slate-800">
               <button
-                onClick={handleContinue}
+                onClick={handlePrevious}
+                disabled={currentQuestion === 0}
+                className={`flex items-center gap-3 px-8 py-4 rounded-2xl transition-all font-bold text-sm ${
+                  currentQuestion === 0
+                    ? "opacity-30 cursor-not-allowed bg-slate-100 dark:bg-slate-800 text-slate-400"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:scale-[1.02] active:scale-[0.98]"
+                }`}
+              >
+                <span className="material-symbols-outlined">
+                  keyboard_arrow_left
+                </span>
+                Anterior
+              </button>
+
+              <button
+                onClick={handleNext}
                 className="flex items-center gap-3 px-8 py-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:scale-[1.02] active:scale-[0.98] transition-all font-bold text-sm shadow-xl shadow-slate-900/10"
               >
-                Continue Evaluation
+                {currentQuestion === questions.length - 1 ? "Enviar Feedback" : "Siguiente Pregunta"}
                 <span className="material-symbols-outlined">
-                  keyboard_arrow_right
+                  {currentQuestion === questions.length - 1 ? "check" : "keyboard_arrow_right"}
                 </span>
               </button>
-              <div className="flex items-center gap-2 text-slate-400 font-medium text-xs">
-                <span className="material-symbols-outlined text-sm">info</span>
-                AI will summarize your inputs
-              </div>
             </div>
           </div>
         </div>
@@ -265,15 +304,16 @@ export default function EvaluateDeveloperPage() {
         {/* Progress Bar */}
         <div className="px-4">
           <div className="flex items-center justify-between mb-3 text-[11px] font-black uppercase tracking-widest text-slate-400">
-            <span>Developer Evaluation</span>
+            <span>Evaluación del Desarrollador</span>
             <span className="text-[var(--ntt-blue)] font-bold">
-              40% Complete
+              {Math.round(progress)}% Completado
             </span>
           </div>
           <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[var(--ntt-blue)] rounded-full w-[40%] transition-all duration-700"
+              className="h-full bg-[var(--ntt-blue)] rounded-full transition-all duration-700"
               style={{
+                width: `${progress}%`,
                 boxShadow: "0 0 12px rgba(0, 96, 223, 0.4)",
               }}
             ></div>

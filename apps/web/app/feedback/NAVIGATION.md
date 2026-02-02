@@ -4,25 +4,23 @@
 
 ```
 📦 /feedback
-├── 📄 page.tsx                    → Redirección a /project-evaluation
+├── 📄 page.tsx                    → Redirección a /evaluate/alexander-wright
 ├── 📄 layout.tsx                   → Layout compartido (navbar, dark mode, gradientes)
 ├── 📄 README.md                    → Documentación completa
 │
-├── 📁 /project-evaluation
-│   └── 📄 page.tsx                → Listado de desarrolladores del proyecto
-│       ├── Grid de 3 tarjetas
-│       ├── Click → /evaluate/[id]
-│       └── Proyecto: "Banking Infrastructure Overhaul"
-│
 ├── 📁 /evaluate/[id]
-│   └── 📄 page.tsx                → Evaluación individual
+│   └── 📄 page.tsx                → Evaluación con 5 preguntas estructuradas
 │       ├── Sidebar con info del dev
-│       ├── Sistema de rating ⭐⭐⭐⭐⭐
-│       ├── Opciones de respuesta rápida
-│       ├── Textarea para comentarios
-│       ├── AI Tags (Problem Solving, Technical Leadership)
-│       ├── Botón "Continue" → /processing
-│       └── Progress bar 40%
+│       ├── Pregunta 1: Rating técnico general ⭐⭐⭐⭐⭐
+│       ├── Pregunta 2: Rating de comunicación ⭐⭐⭐⭐⭐
+│       ├── Pregunta 3: Rating de cumplimiento ⭐⭐⭐⭐⭐
+│       ├── Pregunta 4: Rating de adaptabilidad ⭐⭐⭐⭐⭐
+│       ├── Pregunta 5: Feedback de texto libre
+│       ├── Navegación Previous/Next entre preguntas
+│       ├── Opciones de respuesta rápida por pregunta
+│       ├── Textarea para comentarios detallados
+│       ├── Botón "Submit Feedback" → /processing
+│       └── Progress bar dinámico (20%, 40%, 60%, 80%, 100%)
 │
 ├── 📁 /processing
 │   └── 📄 page.tsx                → Estado de procesamiento AI
@@ -36,7 +34,7 @@
         ├── ✓ Check de éxito
         ├── Resumen AI con temas clave
         ├── Métricas: Rating 4.8/5, Input Depth: High
-        ├── Botón "Evaluate Another" → /project-evaluation
+        ├── Botón "Evaluate Another" → /feedback
         └── Botón "Return to Dashboard" → /dashboard
 ```
 
@@ -52,11 +50,12 @@ INICIO
   ↓
 ┌─────────────────────────┐
 │ /feedback/              │
-│ project-evaluation      │ ← Puede volver aquí desde /complete
+│ evaluate/               │
+│ alexander-wright        │
 │                         │
-│ • Alexander Wright      │
-│ • Elena Rodriguez       │ Click en tarjeta
-│ • Marcus Chen           │
+│ Pregunta 1 de 5         │ Navegación
+│ ⭐⭐⭐⭐⭐              │ ← Previous | Next →
+│ [Previous] [Next]       │
 └─────────────────────────┘
   ↓
 ┌─────────────────────────┐
@@ -64,11 +63,24 @@ INICIO
 │ [alexander-wright]      │
 │                         │
 │ [Sidebar]  [Form]       │
-│ • Photo    • Rating ⭐   │
-│ • Info     • Options    │
-│ • Stats    • Comments   │
-│            • AI Tags    │
-│                         │ Click "Continue Evaluation"
+│ • Photo    Pregunta 1/5 │
+│ • Info     • Rating ⭐   │
+│ • Stats    • Options    │
+│            • Comments   │
+│                         │
+│ [Previous] [Next]       │ Navegación entre preguntas
+└─────────────────────────┘
+  ↓ (Pregunta 2/5)
+┌─────────────────────────┐
+│ Pregunta 2 de 5         │
+│ Rating ⭐⭐⭐⭐⭐      │
+│ [Previous] [Next]       │
+└─────────────────────────┘
+  ↓ ... (Preguntas 3, 4)
+┌─────────────────────────┐
+│ Pregunta 5 de 5         │
+│ Texto libre             │
+│ [Previous] [Submit]     │ Click "Submit Feedback"
 └─────────────────────────┘
   ↓
 ┌─────────────────────────┐
@@ -89,7 +101,7 @@ INICIO
 │ • Key Themes            │
 │ • Session Metrics       │
 │                         │
-│ [Evaluate Another]      │ → Vuelve a project-evaluation
+│ [Evaluate Another]      │ → Vuelve a /feedback
 │ [Return to Dashboard]   │ → Va a /dashboard
 └─────────────────────────┘
 ```
@@ -113,7 +125,7 @@ border: 1px solid glass-border
 
 ### Animaciones
 - **Hover Effects**: translateY(-8px) en tarjetas
-- **AI Orb**: 
+- **AI Orb**:
   - Core: float-orb (4s)
   - Glow: pulse-orb (6s)
   - Rings: rotate-slow (8s-12s)
@@ -166,10 +178,10 @@ type Developer = {
 - **Mobile**: < 768px (md)
   - Grid: 1 columna
   - Flex: columna
-  
+
 - **Tablet**: 768px - 1024px (md-lg)
   - Grid: 2 columnas
-  
+
 - **Desktop**: > 1024px (lg)
   - Grid: 3 columnas
   - Sidebar + Main content

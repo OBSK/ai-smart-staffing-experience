@@ -1,33 +1,32 @@
 # Feedback System - SSX-AI
 
-Este módulo contiene todas las páginas relacionadas con el sistema de evaluación y feedback de proyectos y desarrolladores.
+Este módulo contiene todas las páginas relacionadas con el sistema de evaluación y feedback de desarrolladores.
 
 ## 📁 Estructura de Rutas
 
 ### `/feedback`
-- **Descripción**: Página raíz que redirige automáticamente a `/feedback/project-evaluation`
+- **Descripción**: Página raíz que redirige automáticamente a `/feedback/evaluate/alexander-wright`
 - **Tipo**: Redirección automática (CSR)
 
-### `/feedback/project-evaluation`
-- **Descripción**: Página principal donde se muestra el listado de desarrolladores de un proyecto para evaluar
-- **Tipo**: CSR (Client-Side Rendering)
-- **Funcionalidad**: 
-  - Muestra tarjetas de desarrolladores del equipo
-  - Click en cualquier tarjeta navega a la evaluación individual
-  - Vista de grid responsive con 3 desarrolladores de ejemplo
-
 ### `/feedback/evaluate/[id]`
-- **Descripción**: Página de evaluación individual de un desarrollador
+- **Descripción**: Página de evaluación individual de un desarrollador con 5 preguntas estructuradas
 - **Tipo**: CSR con parámetro dinámico
 - **Parámetro**: `id` - Identificador único del desarrollador (ej: "alexander-wright")
 - **Funcionalidad**:
   - Sidebar con información del desarrollador
-  - Sistema de rating con estrellas (1-5)
-  - Opciones de respuesta rápida
-  - Área de comentarios con textarea
-  - Tags de AI que identifican temas clave
-  - Botón "Continue Evaluation" que navega a `/feedback/processing`
-  - Barra de progreso (40% complete)
+  - 5 preguntas estructuradas:
+    1. Rating de desempeño técnico general
+    2. Rating de comunicación efectiva
+    3. Rating de cumplimiento de deadlines
+    4. Rating de adaptabilidad a cambios
+    5. Feedback de texto libre para áreas de crecimiento
+  - Sistema de rating con estrellas (1-5) para preguntas tipo rating
+  - Opciones de respuesta rápida personalizadas por pregunta
+  - Área de comentarios con textarea para cada pregunta
+  - Navegación entre preguntas con botones Previous/Next
+  - Auto-guardado de respuestas al navegar entre preguntas
+  - Botón "Submit Feedback" en la última pregunta que navega a `/feedback/processing`
+  - Barra de progreso dinámica que muestra el % completado
 
 ### `/feedback/processing`
 - **Descripción**: Página de estado de procesamiento con animación de AI
@@ -46,7 +45,7 @@ Este módulo contiene todas las páginas relacionadas con el sistema de evaluaci
   - Resumen generado por AI con temas clave
   - Métricas de la sesión (rating promedio, profundidad de input)
   - Dos opciones de navegación:
-    - "Evaluate Another Team Member" → vuelve a `/feedback/project-evaluation`
+    - "Evaluate Another Team Member" → vuelve a `/feedback`
     - "Return to Project Dashboard" → va a `/dashboard`
 
 ## 🎨 Características de Diseño
@@ -60,7 +59,7 @@ Todas las páginas comparten un layout con:
 
 ### Estilos Consistentes
 - **Tipografía**: Inter font family con weights variables
-- **Colores**: 
+- **Colores**:
   - Primary: `--ntt-blue: #0060DF`
   - Glassmorphism con backdrop-filter
   - Gradientes azul claro para light mode, azul oscuro para dark mode
@@ -81,15 +80,14 @@ Todas las páginas comparten un layout con:
 ```
 /feedback (auto-redirect)
     ↓
-/feedback/project-evaluation (listado de equipo)
-    ↓ (click en desarrollador)
-/feedback/evaluate/[id] (evaluación individual)
-    ↓ (continue evaluation)
+/feedback/evaluate/alexander-wright (5 preguntas de evaluación)
+    ↓ (navegación entre preguntas 1-5)
+    ↓ (submit feedback en pregunta 5)
 /feedback/processing (procesamiento con AI)
     ↓ (auto-redirect después de 3s)
 /feedback/complete (confirmación)
     ↓ (opciones finales)
-    → /feedback/project-evaluation (evaluar otro)
+    → /feedback (evaluar otro)
     → /dashboard (volver al dashboard)
 ```
 
@@ -111,7 +109,7 @@ Todas las páginas comparten un layout con:
 
 El sistema incluye 3 desarrolladores de muestra:
 - **Alexander Wright** - Principal Cloud Architect
-- **Elena Rodriguez** - Lead Systems Architect  
+- **Elena Rodriguez** - Lead Systems Architect
 - **Marcus Chen** - Security Compliance Lead
 
 Todos pertenecen al proyecto "Banking Infrastructure Overhaul" con 6 meses de engagement.

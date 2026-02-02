@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Modal from "../../../components/Modal";
+import { TableSkeleton } from "../components/Skeletons";
+import Pagination from "../components/Pagination";
 
 import { Timestamp, collection, onSnapshot, query } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
@@ -22,6 +24,7 @@ type FilterStatus = "all" | "pending" | "unassigned" | "on-project" | "top-match
 
 export default function TalentPoolPage() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [newCandidate, setNewCandidate] = useState({
@@ -38,6 +41,15 @@ export default function TalentPoolPage() {
   const [activeFilter, setActiveFilter] = useState<FilterStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCandidates, setSelectedCandidates] = useState<string[]>([]);
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  // AI Search states
+  const [aiSearchQuery, setAiSearchQuery] = useState("");
+  const [isAiSearching, setIsAiSearching] = useState(false);
+  const [aiSearchResults, setAiSearchResults] = useState<string>("");
 
   useEffect(() => {
     const formatDate = (value?: Timestamp | Date | string) => {
@@ -74,6 +86,7 @@ export default function TalentPoolPage() {
 
     const randomMatchScore = () => 90 + Math.floor(Math.random() * 11);
 
+    setLoading(true);
     const q = query(collection(db, "employees"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const mapped = snapshot.docs.map((docSnap) => {
@@ -118,6 +131,7 @@ export default function TalentPoolPage() {
       });
 
       setCandidates(mapped);
+      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -158,7 +172,7 @@ export default function TalentPoolPage() {
     const matchesSearch =
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.role.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     if (!matchesSearch) return false;
 
     switch (activeFilter) {
@@ -175,11 +189,48 @@ export default function TalentPoolPage() {
     }
   });
 
+  // Pagination logic
+  const totalPages = Math.ceil(filteredCandidates.length / itemsPerPage);
+  const paginatedCandidates = filteredCandidates.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter, searchQuery, itemsPerPage]);
+
+  // AI Search simulation
+  const handleAiSearch = () => {
+    if (!aiSearchQuery.trim()) return;
+
+    setIsAiSearching(true);
+    setAiSearchResults("");
+
+    // Simulate AI processing
+    setTimeout(() => {
+      setAiSearchResults(`Encontré ${filteredCandidates.length} candidatos que coinciden con tu búsqueda: "${aiSearchQuery}"`);
+      setIsAiSearching(false);
+
+      // Clear results after 5 seconds
+      setTimeout(() => {
+        setAiSearchResults("");
+      }, 5000);
+    }, 2000);
+  };
+
+  const handleAiSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleAiSearch();
+    }
+  };
+
   const toggleSelectAll = () => {
-    if (selectedCandidates.length === filteredCandidates.length) {
+    if (selectedCandidates.length === paginatedCandidates.length) {
       setSelectedCandidates([]);
     } else {
-      setSelectedCandidates(filteredCandidates.map((c) => c.id));
+      setSelectedCandidates(paginatedCandidates.map((c) => c.id));
     }
   };
 
@@ -246,7 +297,7 @@ export default function TalentPoolPage() {
           </div>
 
           <div className="relative">
-            <button 
+            <button
               onClick={() => setIsShareOpen(!isShareOpen)}
               className="share-btn-glass px-5 py-2.5 text-sm font-bold rounded-full flex items-center gap-2 text-slate-700 dark:text-slate-200 hover:scale-[1.02]"
             >
@@ -258,7 +309,7 @@ export default function TalentPoolPage() {
               <div className="absolute top-full right-0 mt-4 w-80 glass-panel rounded-2xl shadow-2xl border-white/20 p-5 z-[60]">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Share with Client</h3>
-                  <button 
+                  <button
                     onClick={() => setIsShareOpen(false)}
                     className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
@@ -357,7 +408,7 @@ export default function TalentPoolPage() {
                 <th className="w-12 pl-6 lg:pl-8 py-5">
                   <input
                     type="checkbox"
-                    checked={selectedCandidates.length === filteredCandidates.length && filteredCandidates.length > 0}
+                    checked={selectedCandidates.length === paginatedCandidates.length && paginatedCandidates.length > 0}
                     onChange={toggleSelectAll}
                     className="rounded border-slate-300 text-[var(--ntt-blue)] focus:ring-[var(--ntt-blue)]"
                   />
@@ -381,78 +432,105 @@ export default function TalentPoolPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-              {filteredCandidates.map((candidate) => (
-                <tr
-                  key={candidate.id}
-                  className="group hover:bg-blue-50/20 dark:hover:bg-blue-900/5 transition-colors"
-                >
-                  <td className="pl-6 lg:pl-8 py-4">
-                    <input
-                      type="checkbox"
-                      checked={selectedCandidates.includes(candidate.id)}
-                      onChange={() => toggleCandidate(candidate.id)}
-                      className="rounded border-slate-300 text-[var(--ntt-blue)] focus:ring-[var(--ntt-blue)]"
-                    />
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-4">
-                      <img
-                        alt={candidate.name}
-                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-white dark:ring-slate-800 shadow-sm"
-                        src={candidate.image}
-                      />
-                      <div>
-                        <div className="font-bold text-slate-900 dark:text-slate-100 text-sm group-hover:text-[var(--ntt-blue)] transition-colors">
-                          {candidate.name}
-                        </div>
-                        <div className="text-[11px] text-slate-500 font-medium">
-                          {candidate.role}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <span className={`status-badge ${statusBadges[candidate.status]}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${statusDots[candidate.status]}`} />
-                      {statusLabels[candidate.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            candidate.matchScore >= 95
-                              ? "bg-emerald-500"
-                              : candidate.matchScore >= 85
-                              ? "bg-[var(--ntt-blue)]"
-                              : "bg-amber-500"
-                          }`}
-                          style={{ width: `${candidate.matchScore}%` }}
-                        />
-                      </div>
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">
-                        {candidate.matchScore}%
+              {loading ? (
+                <TableSkeleton rows={itemsPerPage} />
+              ) : paginatedCandidates.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <span className="material-symbols-outlined text-5xl text-slate-300 dark:text-slate-700">
+                        search_off
                       </span>
+                      <p className="text-slate-500 font-medium">No se encontraron candidatos</p>
                     </div>
-                  </td>
-
-                  <td className="px-4 py-4 hidden md:table-cell">
-                    <span className="text-sm text-slate-500">{candidate.dateAdded}</span>
-                  </td>
-                  <td className="pl-4 pr-6 lg:pr-8 py-4 text-right">
-                    <Link
-                      href={`/developer?id=${candidate.id}`}
-                      className="text-[var(--ntt-blue)] hover:underline text-xs font-bold"
-                    >
-                      View Profile
-                    </Link>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                paginatedCandidates.map((candidate) => (
+                  <tr
+                    key={candidate.id}
+                    className="group hover:bg-blue-50/20 dark:hover:bg-blue-900/5 transition-colors"
+                  >
+                    <td className="pl-6 lg:pl-8 py-4">
+                      <input
+                        type="checkbox"
+                        checked={selectedCandidates.includes(candidate.id)}
+                        onChange={() => toggleCandidate(candidate.id)}
+                        className="rounded border-slate-300 text-[var(--ntt-blue)] focus:ring-[var(--ntt-blue)]"
+                      />
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="flex items-center gap-4">
+                        <img
+                          alt={candidate.name}
+                          className="w-10 h-10 rounded-xl object-cover ring-2 ring-white dark:ring-slate-800 shadow-sm"
+                          src={candidate.image}
+                        />
+                        <div>
+                          <div className="font-bold text-slate-900 dark:text-slate-100 text-sm group-hover:text-[var(--ntt-blue)] transition-colors">
+                            {candidate.name}
+                          </div>
+                          <div className="text-[11px] text-slate-500 font-medium">
+                            {candidate.role}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-4">
+                      <span className={`status-badge ${statusBadges[candidate.status]}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${statusDots[candidate.status]}`} />
+                        {statusLabels[candidate.status]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              candidate.matchScore >= 95
+                                ? "bg-emerald-500"
+                                : candidate.matchScore >= 85
+                                ? "bg-[var(--ntt-blue)]"
+                                : "bg-amber-500"
+                            }`}
+                            style={{ width: `${candidate.matchScore}%` }}
+                          />
+                        </div>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                          {candidate.matchScore}%
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className="px-4 py-4 hidden md:table-cell">
+                      <span className="text-sm text-slate-500">{candidate.dateAdded}</span>
+                    </td>
+                    <td className="pl-4 pr-6 lg:pr-8 py-4 text-right">
+                      <Link
+                        href={`/developer?id=${candidate.id}`}
+                        className="text-[var(--ntt-blue)] hover:underline text-xs font-bold"
+                      >
+                        View Profile
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {!loading && filteredCandidates.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            itemsPerPage={itemsPerPage}
+            totalItems={filteredCandidates.length}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={setItemsPerPage}
+          />
+        )}
       </div>
 
       {/* Add Candidate Modal (HTML exact) */}
@@ -506,19 +584,60 @@ export default function TalentPoolPage() {
       {/* AI Search Bar (Footer: Query AI) */}
       <div className="fixed bottom-10 left-0 w-full z-40 px-10">
         <div className="max-w-4xl mx-auto">
-          <div className="glass-panel rounded-[24px] shadow-2xl border-white/40 p-1 group transition-all focus-within:ring-4 focus-within:ring-blue-500/10">
+          {/* AI Search Results */}
+          {aiSearchResults && (
+            <div className="mb-3 glass-panel rounded-2xl p-4 border-2 border-blue-200 dark:border-blue-800 shadow-lg animate-[fadeIn_0.3s_ease-in-out]">
+              <div className="flex items-start gap-3">
+                <span className="material-symbols-outlined text-[var(--ntt-blue)] text-xl mt-0.5">
+                  auto_awesome
+                </span>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    {aiSearchResults}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setAiSearchResults("")}
+                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                >
+                  <span className="material-symbols-outlined text-lg">close</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className={`glass-panel rounded-[24px] shadow-2xl border-white/40 p-1 group transition-all ${
+            isAiSearching ? 'ring-4 ring-blue-500/20' : 'focus-within:ring-4 focus-within:ring-blue-500/10'
+          }`}>
             <div className="flex items-center gap-4 px-5 py-3">
-              <div className="w-8 h-8 bg-blue-50 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-[var(--ntt-blue)]">
+              <div className={`w-8 h-8 bg-blue-50 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-[var(--ntt-blue)] ${
+                isAiSearching ? 'animate-pulse' : ''
+              }`}>
                 <span className="material-symbols-outlined text-xl">auto_awesome</span>
               </div>
-              <input className="flex-1 bg-transparent border-none focus:ring-0 text-base font-medium placeholder:text-slate-400 text-slate-700 dark:text-slate-200" placeholder="Ask AI: 'Show me developers with 90%+ match score'..." type="text" />
+              <input
+                className="flex-1 bg-transparent border-none focus:ring-0 text-base font-medium placeholder:text-slate-400 text-slate-700 dark:text-slate-200"
+                placeholder={isAiSearching ? "Procesando búsqueda..." : "Ask AI: 'Show me developers with 90%+ match score'..."}
+                type="text"
+                value={aiSearchQuery}
+                onChange={(e) => setAiSearchQuery(e.target.value)}
+                onKeyPress={handleAiSearchKeyPress}
+                disabled={isAiSearching}
+              />
               <div className="flex items-center gap-2">
                 <button className="p-2 text-slate-400 hover:text-[var(--ntt-blue)] transition-colors">
                   <span className="material-symbols-outlined text-2xl">mic</span>
                 </button>
                 <div className="h-8 w-[1px] bg-slate-200 dark:bg-slate-800 mx-1"></div>
-                <button className="bg-[var(--ntt-blue)] text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:scale-[1.02] transition-all text-sm">
-                  Query AI
+                <button
+                  onClick={handleAiSearch}
+                  disabled={isAiSearching || !aiSearchQuery.trim()}
+                  className="bg-[var(--ntt-blue)] text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:scale-[1.02] transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center gap-2"
+                >
+                  {isAiSearching && (
+                    <span className="material-symbols-outlined text-lg animate-spin">progress_activity</span>
+                  )}
+                  {isAiSearching ? 'Searching...' : 'Query AI'}
                 </button>
               </div>
             </div>

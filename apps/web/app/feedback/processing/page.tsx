@@ -28,10 +28,10 @@ export default function ProcessingPage() {
 
         <div className="text-center space-y-4">
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Processing Insights...
+            Procesando Información...
           </h1>
           <p className="text-slate-400 dark:text-slate-500 text-sm font-medium tracking-wide uppercase">
-            Our AI is synthesizing your requirements
+            Nuestra IA está sintetizando tu evaluación
           </p>
         </div>
 
@@ -40,7 +40,7 @@ export default function ProcessingPage() {
           <div className="flex items-center gap-2 opacity-40">
             <span className="material-symbols-outlined text-sm">database</span>
             <span className="text-[10px] font-bold uppercase tracking-widest">
-              Analyzing Data
+              Analizando Datos
             </span>
           </div>
           <div className="flex items-center gap-2 text-[var(--ntt-blue)]">
@@ -48,13 +48,13 @@ export default function ProcessingPage() {
               sync
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest">
-              Generating Models
+              Generando Modelos
             </span>
           </div>
           <div className="flex items-center gap-2 opacity-40">
             <span className="material-symbols-outlined text-sm">verified</span>
             <span className="text-[10px] font-bold uppercase tracking-widest">
-              Finalizing Report
+              Finalizando Reporte
             </span>
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function ProcessingPage() {
 
       <p className="mt-12 text-slate-400 text-[11px] font-bold uppercase tracking-[0.3em] flex items-center gap-2">
         <span className="material-symbols-outlined text-sm">security</span>
-        Encrypted &amp; Private Processing
+        Procesamiento Encriptado y Privado
       </p>
 
       {/* Additional background effects for depth */}

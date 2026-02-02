@@ -6,7 +6,7 @@ export default function CompletePage() {
   const router = useRouter();
 
   const handleEvaluateAnother = () => {
-    router.push("/feedback/project-evaluation");
+    router.push("/feedback");
   };
 
   const handleReturnToDashboard = () => {
@@ -23,10 +23,10 @@ export default function CompletePage() {
           </span>
         </div>
         <h1 className="text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tight">
-          Evaluation Complete
+          Evaluación Completada
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-lg font-medium">
-          Thank you for providing your feedback for Alexander Wright.
+          Gracias por proporcionar tu feedback para Alexander Wright.
         </p>
       </div>
 
@@ -39,10 +39,10 @@ export default function CompletePage() {
           </div>
           <div>
             <h2 className="text-sm font-black uppercase tracking-[0.2em] text-[var(--ntt-blue)]">
-              AI Summary
+              Resumen IA
             </h2>
             <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">
-              Alexander Wright • Cloud Architecture
+              Alexander Wright • Arquitectura Cloud
             </p>
           </div>
         </div>
@@ -51,7 +51,7 @@ export default function CompletePage() {
           <div className="space-y-6">
             <div>
               <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
-                Key Themes Identified
+                Temas Clave Identificados
               </h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-3 p-4 bg-white/40 dark:bg-slate-800/40 rounded-2xl border border-white/60 dark:border-slate-700/60">
@@ -60,11 +60,10 @@ export default function CompletePage() {
                   </span>
                   <div>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      Exceptional Technical Leadership
+                      Liderazgo Técnico Excepcional
                     </p>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Demonstrated strong guidance during the Q3 cloud migration
-                      initiatives.
+                      Demostró una guía sólida durante las iniciativas de migración cloud del Q3.
                     </p>
                   </div>
                 </div>
@@ -74,11 +73,10 @@ export default function CompletePage() {
                   </span>
                   <div>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      Strategic Problem Solving
+                      Resolución Estratégica de Problemas
                     </p>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Efficiently navigated banking infrastructure complexities
-                      with scalable solutions.
+                      Navegó eficientemente las complejidades de infraestructura bancaria con soluciones escalables.
                     </p>
                   </div>
                 </div>
@@ -88,12 +86,12 @@ export default function CompletePage() {
 
           <div className="flex flex-col justify-center">
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6">
-              Session Metrics
+              Métricas de Sesión
             </h3>
             <div className="space-y-5">
               <div className="space-y-2">
                 <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                  <span className="text-slate-400">Average Session Rating</span>
+                  <span className="text-slate-400">Calificación Promedio</span>
                   <span className="text-slate-900 dark:text-white">
                     4.8 / 5.0
                   </span>
@@ -107,8 +105,8 @@ export default function CompletePage() {
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                  <span className="text-slate-400">Input Depth</span>
-                  <span className="text-slate-900 dark:text-white">High</span>
+                  <span className="text-slate-400">Profundidad de Input</span>
+                  <span className="text-slate-900 dark:text-white">Alta</span>
                 </div>
                 <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div
@@ -120,33 +118,12 @@ export default function CompletePage() {
             </div>
             <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
               <p className="text-[11px] leading-relaxed italic text-slate-400">
-                The AI engine has synthesized these insights into the final
-                performance report for project Banking Infra.
+                El motor de IA ha sintetizado estos insights en el reporte final
+                de desempeño para el proyecto Banking Infra.
               </p>
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row items-center gap-6 w-full max-w-2xl">
-        <button
-          onClick={handleEvaluateAnother}
-          className="flex-1 w-full py-5 px-8 rounded-2xl border-2 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all flex items-center justify-center gap-2"
-        >
-          <span className="material-symbols-outlined text-xl">group_add</span>
-          Evaluate Another Team Member
-        </button>
-        <button
-          onClick={handleReturnToDashboard}
-          className="flex-1 w-full py-5 px-8 rounded-2xl bg-[var(--ntt-blue)] text-white font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-          style={{
-            boxShadow:
-              "0 0 20px rgba(0, 96, 223, 0.12), 0 10px 15px -3px rgba(0, 96, 223, 0.1)",
-          }}
-        >
-          Return to Project Dashboard
-          <span className="material-symbols-outlined text-xl">dashboard</span>
-        </button>
       </div>
     </main>
   );

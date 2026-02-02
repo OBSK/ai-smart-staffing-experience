@@ -11,6 +11,8 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
+import { ApprovalCardSkeleton } from "../components/Skeletons";
+import Pagination from "../components/Pagination";
 
 type ApprovalCandidate = {
   id: string;
@@ -68,7 +70,7 @@ type EmployeeRecord = {
 
 function SkillComparisonBar({ name, required, candidate }: { name: string; required: number; candidate: number }) {
   const isExceeding = candidate >= required;
-  
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs">
@@ -82,12 +84,12 @@ function SkillComparisonBar({ name, required, candidate }: { name: string; requi
       </div>
       <div className="relative h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         {/* Required threshold marker */}
-        <div 
+        <div
           className="absolute top-0 bottom-0 w-0.5 bg-slate-400 z-10"
           style={{ left: `${required}%` }}
         />
         {/* Candidate score bar */}
-        <div 
+        <div
           className={`h-full rounded-full transition-all ${isExceeding ? "bg-emerald-500" : "bg-amber-500"}`}
           style={{ width: `${candidate}%` }}
         />
@@ -98,10 +100,15 @@ function SkillComparisonBar({ name, required, candidate }: { name: string; requi
 
 export default function ApprovalsPage() {
   const [invitations, setInvitations] = useState<InterviewInvitation[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedInvitationId, setSelectedInvitationId] = useState<string | null>(null);
   const [employeesById, setEmployeesById] = useState<Record<string, EmployeeRecord>>({});
   const [employeeError, setEmployeeError] = useState<string | null>(null);
   const [employeeLoadingId, setEmployeeLoadingId] = useState<string | null>(null);
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(6);
 
   const buildInitials = (name: string) =>
     name
@@ -204,6 +211,7 @@ export default function ApprovalsPage() {
   };
 
   useEffect(() => {
+    setLoading(true);
     const invitationsRef = collection(db, "interviewInvitations");
     const unsubscribe = onSnapshot(invitationsRef, (snapshot) => {
       const items = snapshot.docs.map((docSnap) => ({
@@ -211,6 +219,7 @@ export default function ApprovalsPage() {
         ...(docSnap.data() as Omit<InterviewInvitation, "id">),
       }));
       setInvitations(items);
+      setLoading(false);
       if (!items.length) {
         setSelectedInvitationId(null);
         return;
@@ -235,6 +244,18 @@ export default function ApprovalsPage() {
       ),
     [invitations, employeesById],
   );
+
+  // Pagination logic
+  const totalPages = Math.ceil(approvalQueue.length / itemsPerPage);
+  const paginatedQueue = approvalQueue.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Reset to first page when data changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [itemsPerPage]);
 
   const selectedInvitation = useMemo(
     () =>
@@ -298,9 +319,9 @@ export default function ApprovalsPage() {
   return (
     <main className="flex-1 max-w-[1600px] mx-auto w-full px-8 py-8 flex gap-8 h-[calc(100vh-80px)]">
       <style>{`
-        .glass-morphism{background: rgba(255,255,255,0.7);backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);border:1px solid rgba(255,255,255,0.4);} 
-        .hero-glow{box-shadow:0 0 40px rgba(0,86,210,0.08);} 
-        .btn-glow{box-shadow:0 8px 24px rgba(0,86,210,0.25);} 
+        .glass-morphism{background: rgba(255,255,255,0.7);backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);border:1px solid rgba(255,255,255,0.4);}
+        .hero-glow{box-shadow:0 0 40px rgba(0,86,210,0.08);}
+        .btn-glow{box-shadow:0 8px 24px rgba(0,86,210,0.25);}
         .custom-scrollbar::-webkit-scrollbar{width:4px}.custom-scrollbar::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.05);border-radius:20px}
       `}</style>
       {/* Sidebar - Action Queue */}
@@ -315,56 +336,105 @@ export default function ApprovalsPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-2">
-          {approvalQueue.map((candidate) => (
-            <button
-              key={candidate.id}
-              onClick={() => {
-                setSelectedInvitationId(candidate.invitationId);
-                if (candidate.employeeId) {
-                  void loadEmployee(candidate.employeeId);
-                }
-              }}
-              className={`w-full text-left p-4 rounded-2xl transition-all cursor-pointer ${
-                selectedCandidate?.id === candidate.id
-                  ? "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-blue-500/5 ring-1 ring-blue-500/10"
-                  : "bg-white/40 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-900"
-              }`}
-            >
-              <div className={`flex items-center gap-4 mb-4 ${selectedCandidate?.id !== candidate.id ? "opacity-70" : ""}`}>
-                <div className="relative">
-                  {candidate.image ? (
-                    <img
-                      alt={candidate.name}
-                      className={`w-12 h-12 rounded-xl object-cover ${
-                        selectedCandidate?.id === candidate.id ? "ring-2 ring-blue-500/20" : ""
-                      }`}
-                      src={candidate.image}
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 flex items-center justify-center font-bold text-xs">
-                      {candidate.initials}
+          {loading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="w-full p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse">
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-slate-200 dark:bg-slate-700" />
+                    <div className="space-y-2">
+                      <div className="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded" />
+                      <div className="h-3 w-24 bg-slate-200 dark:bg-slate-700 rounded" />
                     </div>
-                  )}
-                  {selectedCandidate?.id === candidate.id && candidate.dueUrgency === "urgent" && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-900" />
-                  )}
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{candidate.name}</h3>
-                  <p className="text-[11px] font-medium text-slate-500">{candidate.role}</p>
+              ))}
+            </div>
+          ) : approvalQueue.length === 0 ? (
+            <div className="text-center py-12">
+              <span className="material-symbols-outlined text-5xl text-slate-300 dark:text-slate-700">
+                inbox
+              </span>
+              <p className="text-slate-500 font-medium mt-3">No hay aprobaciones pendientes</p>
+            </div>
+          ) : (
+            <>
+              {paginatedQueue.map((candidate) => (
+                <button
+                  key={candidate.id}
+                  onClick={() => {
+                    setSelectedInvitationId(candidate.invitationId);
+                    if (candidate.employeeId) {
+                      void loadEmployee(candidate.employeeId);
+                    }
+                  }}
+                  className={`w-full text-left p-4 rounded-2xl transition-all cursor-pointer ${
+                    selectedCandidate?.id === candidate.id
+                      ? "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-blue-500/5 ring-1 ring-blue-500/10"
+                      : "bg-white/40 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-900"
+                  }`}
+                >
+                  <div className={`flex items-center gap-4 mb-4 ${selectedCandidate?.id !== candidate.id ? "opacity-70" : ""}`}>
+                    <div className="relative">
+                      {candidate.image ? (
+                        <img
+                          alt={candidate.name}
+                          className={`w-12 h-12 rounded-xl object-cover ${
+                            selectedCandidate?.id === candidate.id ? "ring-2 ring-blue-500/20" : ""
+                          }`}
+                          src={candidate.image}
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                          {candidate.initials}
+                        </div>
+                      )}
+                      {selectedCandidate?.id === candidate.id && candidate.dueUrgency === "urgent" && (
+                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-900" />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">{candidate.name}</h3>
+                      <p className="text-[11px] font-medium text-slate-500">{candidate.role}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-50 dark:border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 uppercase">
+                      <span className="material-symbols-outlined text-xs">domain</span>
+                      {candidate.company}
+                    </span>
+                    <span className={`text-[10px] font-black uppercase tracking-tighter ${urgencyColors[candidate.dueUrgency]}`}>
+                      {candidate.dueTime}
+                    </span>
+                  </div>
+                </button>
+              ))}
+              {/* Pagination for sidebar */}
+              {totalPages > 1 && (
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center justify-between text-xs">
+                    <button
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      ←
+                    </button>
+                    <span className="text-slate-500 font-semibold">
+                      {currentPage} / {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                      className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      →
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-50 dark:border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 uppercase">
-                  <span className="material-symbols-outlined text-xs">domain</span>
-                  {candidate.company}
-                </span>
-                <span className={`text-[10px] font-black uppercase tracking-tighter ${urgencyColors[candidate.dueUrgency]}`}>
-                  {candidate.dueTime}
-                </span>
-              </div>
-            </button>
-          ))}
+              )}
+            </>
+          )}
         </div>
       </aside>
 

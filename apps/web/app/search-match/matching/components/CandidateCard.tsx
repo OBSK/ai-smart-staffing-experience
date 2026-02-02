@@ -20,6 +20,8 @@ export default function CandidateCard({
 }: CandidateCardProps) {
   const router = useRouter();
 
+  candidate.badge = "verified"
+
   const getBadgeIcon = () => {
     if (candidate.badge === "Premium") {
       return "verified";
@@ -82,14 +84,16 @@ export default function CandidateCard({
                 {candidate.role}
               </p>
               <div className="flex flex-wrap gap-2 mt-1">
-                {candidate.skills.slice(0, 6).map((skill) => {
+                {candidate.skills.slice(0, 10).map((skill) => {
                   const matched = isSkillMatched(skill.name);
+                  const skillLevel = Number(skill.level) || 1; // Asegurar que sea número
                   const getLevelLabel = (level: number) => {
                     if (level <= 2) return "Junior";
                     if (level <= 3) return "Mid";
                     if (level <= 4) return "Senior";
                     return "Expert";
                   };
+
                   return (
                     <div
                       key={skill.name}
@@ -104,7 +108,7 @@ export default function CandidateCard({
                         {skill.name}
                       </span>
                       <span className={`text-[9px] font-black ${matched ? "text-emerald-600 dark:text-emerald-400 bg-emerald-100/50 dark:bg-emerald-900/50" : "text-slate-500 dark:text-slate-500 bg-slate-100/50 dark:bg-slate-800/50"} px-1 rounded`}>
-                        {getLevelLabel(skill.level)}
+                        {getLevelLabel(skillLevel)}
                       </span>
                     </div>
                   );

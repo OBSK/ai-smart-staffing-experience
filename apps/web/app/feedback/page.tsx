@@ -7,8 +7,8 @@ export default function FeedbackIndexPage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirigir automáticamente a la página de evaluación de proyectos
-    router.push("/feedback/project-evaluation");
+    // Redirigir automáticamente a la evaluación con usuario de ejemplo
+    router.push("/feedback/evaluate/alexander-wright");
   }, [router]);
 
   return (
@@ -20,7 +20,7 @@ export default function FeedbackIndexPage() {
           </span>
         </div>
         <p className="text-slate-600 dark:text-slate-400 font-medium">
-          Redirecting to Feedback...
+          Redirigiendo a Feedback...
         </p>
       </div>
     </div>
